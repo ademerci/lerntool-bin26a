@@ -1002,6 +1002,7 @@ function quizPool(){
   if(cur==='bn') return BN_QUIZ;
   if(cur==='m3') return M3_QUIZ;
   if(cur==='bg') return BG_QUIZ;
+  if(cur==='bw') return K2_QUIZ;
   const names = {'1':'Urproduktion','2':'Verarbeitung (Industrie und Gewerbe)','3':'Dienstleistung'};
   const gen = EXERCISES.find(e => e.id==='e2').rows.filter(r => !r[2]).map(r => ({
     q:'Zu welchem Sektor gehört: '+r[0].replace(/^\w\)\s*/,'')+'?',
@@ -2512,7 +2513,189 @@ function viewBGEx(v){
   $('#bgQ').onclick = () => startQuiz(false);
   if($('#bgW')) $('#bgW').onclick = () => startQuiz(true);
 }
-const BANKS = {bw:bankBW, bz:bankFRA, bn:bankBN, bg:bankBG};
+/* ---------- Wirtschaft und Recht: Kapitel 2 Unternehmensmodell und Strategie ---------- */
+// Lernziele aus dem Dossier «K2_Unternehmensmodell und Strategie». Erklärungen selbst geschrieben, viele Seiten im Dossier sind nur Bilder oder Lücken.
+const K2_EXAM = '2026-12-07';
+const K2 = {
+  chapter:'Kapitel 2: Unternehmensmodell und strategische Unternehmensführung',
+  goals:[
+    {t:'Modell: Sinn und Zweck',
+     z:'Sie können den Sinn und Zweck eines Modells erklären.',
+     h:'<p>Ein <b>Modell</b> ist eine <b>vereinfachte Abbildung der Wirklichkeit</b>. Es zeigt nur das Wesentliche (wie das Auto, das man ohne Absetzen zeichnet).</p><p><b>Zweck:</b> Komplexität reduzieren, Überblick geben, Zusammenhänge zeigen, eine gemeinsame Sprache schaffen.</p><table><tr><th>Vorteile</th><th>Nachteile</th></tr><tr><td>übersichtlich, schnell verständlich</td><td>Details fehlen</td></tr><tr><td>zeigt Zusammenhänge</td><td>Vereinfachung kann die Wirklichkeit verfälschen</td></tr><tr><td>gute Grundlage für Entscheide und Gespräche</td><td>nie vollständig, jeder Fall ist anders</td></tr></table><p>Das <b>Unternehmensmodell</b> zeigt: in der Mitte das Unternehmen, rundherum die <b>Anspruchsgruppen</b>, ganz aussen die <b>Umweltsphären</b>.</p>',
+     q:'Was ist ein Modell, und welche Vor- und Nachteile hat es?',
+     m:'Ein Modell ist eine vereinfachte Abbildung der Wirklichkeit, die nur das Wesentliche zeigt. Vorteil: Es macht Komplexes übersichtlich und zeigt Zusammenhänge. Nachteil: Details fehlen, deshalb kann es die Wirklichkeit verfälschen.'},
+    {t:'Anspruchsgruppen und Umweltsphären',
+     z:'Sie können die verschiedenen Anspruchsgruppen und Umweltsphären des Unternehmens unterscheiden.',
+     h:'<p><b>Anspruchsgruppen</b> (Stakeholder) sind Gruppen, die Ansprüche (Interessen) an das Unternehmen haben:</p><table><tr><th>Anspruchsgruppe</th><th>typisches Interesse</th></tr><tr><td>Kundinnen und Kunden</td><td>gute Qualität, tiefer Preis, Service</td></tr><tr><td>Mitarbeitende</td><td>fairer Lohn, sichere Stelle, gutes Klima, Weiterbildung</td></tr><tr><td>Eigenkapitalgeber (Eigentümer, Aktionäre)</td><td>Gewinn, Dividende, Wertsteigerung, Mitsprache</td></tr><tr><td>Fremdkapitalgeber (Bank)</td><td>Zins und Rückzahlung, Sicherheit</td></tr><tr><td>Lieferanten</td><td>regelmässige Aufträge, gute Preise, pünktliche Zahlung</td></tr><tr><td>Konkurrenz</td><td>fairer Wettbewerb, evtl. Zusammenarbeit</td></tr><tr><td>Staat</td><td>Steuern, Einhalten der Gesetze, Arbeitsplätze</td></tr><tr><td>Institutionen (Verbände, NGOs wie Greenpeace, Medien, Gewerkschaften)</td><td>Umweltschutz, Information, Einhalten von Regeln</td></tr></table><p><b>Umweltsphären</b> sind die Bereiche der Umwelt, aus denen Entwicklungen auf das Unternehmen wirken. Das Unternehmen kann sie kaum beeinflussen:</p><ul><li><b>Ökologische</b> Sphäre: Natur, Klima, Rohstoffe, Energie</li><li><b>Technologische</b> Sphäre: neue Technik, Digitalisierung, KI</li><li><b>Ökonomische</b> Sphäre: Konjunktur, Zinsen, Wechselkurs, Arbeitslosigkeit</li><li><b>Soziale (gesellschaftliche)</b> Sphäre: Werte, Trends, Bevölkerung, Politik und Recht</li></ul><p>Eselsbrücke: <b>Ö-T-Ö-S</b>.</p>',
+     q:'Nenne fünf Anspruchsgruppen mit je einem Interesse und die vier Umweltsphären.',
+     m:'Kunden wollen tiefe Preise und gute Qualität, Mitarbeitende einen fairen Lohn, Eigenkapitalgeber Gewinn, Fremdkapitalgeber Zins und Rückzahlung, der Staat Steuern. Die vier Umweltsphären sind die ökologische, technologische, ökonomische und soziale (gesellschaftliche) Sphäre.'},
+    {t:'Zuordnen: Beispiel Kampfsportschule Shogun',
+     z:'Sie können Entwicklungen, Ereignisse, Themen den Anspruchsgruppen und Umweltsphären zuordnen.',
+     h:'<p><b>Kampfsportschule Shogun:</b></p><table><tr><th>Partei</th><th>Anspruchsgruppe</th><th>Anspruch</th></tr><tr><td>Herr Grob und Frau Stäheli</td><td>Eigenkapitalgeber</td><td>Gewinn, Umweltschutz umsetzen</td></tr><tr><td>Kunden der Schule</td><td>Kunden</td><td>gutes Training, fairer Preis</td></tr><tr><td>Sekretärin</td><td>Mitarbeitende</td><td>Lohn, sichere Stelle</td></tr><tr><td>UBS (Kredit)</td><td>Fremdkapitalgeber</td><td>Zins und Rückzahlung</td></tr><tr><td>Budosport Zürich (Matten)</td><td>Lieferant</td><td>Bezahlung, weitere Aufträge</td></tr><tr><td>Schule von Frau Wyss</td><td>Konkurrenz</td><td>fairer Wettbewerb</td></tr><tr><td>Stadt Zürich (Steuern)</td><td>Staat</td><td>Steuern, Gesetze einhalten</td></tr><tr><td>Greenpeace</td><td>Institution (NGO)</td><td>Umweltschutz</td></tr></table><p><b>Umweltsphären zuordnen:</b> Frage dich, <i>woher</i> die Entwicklung kommt.</p><ul><li>Klimawandel, Wasserknappheit → <b>ökologisch</b></li><li>Online-Buchung, KI, neue Maschinen → <b>technologisch</b></li><li>Zinsen steigen, Rezession, starker Franken → <b>ökonomisch</b></li><li>Fitness-Trend, älter werdende Bevölkerung, neues Gesetz → <b>sozial</b></li></ul><p>Tipp: Eine <b>konkrete Person oder Firma</b> ist eine Anspruchsgruppe, ein <b>allgemeiner Trend</b> ist eine Umweltsphäre.</p>',
+     q:'Ordne zu: UBS gibt einen Kredit, Greenpeace ehrt die Firma, die Zinsen steigen, immer mehr Leute wollen fit sein.',
+     m:'Die UBS ist Fremdkapitalgeber, Greenpeace eine Institution (NGO). Steigende Zinsen gehören zur ökonomischen Umweltsphäre, der Fitness-Trend zur sozialen (gesellschaftlichen) Umweltsphäre.'},
+    {t:'Zielbeziehungen',
+     z:'Sie können zwischen verschiedenen Zielbeziehungen unterscheiden.',
+     h:'<p>Ein Unternehmen hat viele Ziele gleichzeitig. Diese können sich so zueinander verhalten:</p><table><tr><th>Zielbeziehung</th><th>Bedeutung</th><th>Beispiel</th></tr><tr><td><b>Zielharmonie</b> (komplementär)</td><td>Ein Ziel <b>fördert</b> das andere.</td><td>bessere Qualität → mehr zufriedene Kunden</td></tr><tr><td><b>Zielkonflikt</b> (konkurrierend)</td><td>Ein Ziel <b>behindert</b> das andere.</td><td>höhere Löhne ↔ höherer Gewinn</td></tr><tr><td><b>Zielneutralität</b> (indifferent)</td><td>Die Ziele haben <b>nichts miteinander zu tun</b>.</td><td>neues Logo ↔ tiefere Heizkosten</td></tr></table><p>Eselsbrücke: Harmonie = <b>hilft</b>, Konflikt = <b>stört</b>, Neutral = <b>egal</b>.</p>',
+     q:'Erkläre die drei Zielbeziehungen mit je einem Beispiel.',
+     m:'Bei der Zielharmonie fördert ein Ziel das andere, z. B. bessere Qualität und mehr zufriedene Kunden. Beim Zielkonflikt behindert ein Ziel das andere, z. B. höhere Löhne und höherer Gewinn. Bei der Zielneutralität beeinflussen sich die Ziele nicht, z. B. ein neues Logo und tiefere Heizkosten.'},
+    {t:'Zielkonflikte: Shareholder vs. Stakeholder Value',
+     z:'Sie erkennen Zielkonflikte und können daraus entstehende Probleme beurteilen (u. a. Shareholder vs. Stakeholder Value).',
+     h:'<p>Die Anspruchsgruppen wollen oft Gegensätzliches. Beispiele: Kunden wollen tiefe Preise, Mitarbeitende hohe Löhne, Eigentümer hohen Gewinn.</p><table><tr><th>Shareholder Value</th><th>Stakeholder Value</th></tr><tr><td>Das Unternehmen dient vor allem den <b>Eigentümern (Aktionären)</b>.</td><td>Das Unternehmen berücksichtigt <b>alle Anspruchsgruppen</b>.</td></tr><tr><td>Ziel: Gewinn und Aktienkurs maximieren</td><td>Ziel: Ausgleich der Interessen, langfristiger Erfolg</td></tr><tr><td>Gefahr: kurzfristiges Denken, Schaden für Umwelt, Mitarbeitende, Kunden</td><td>Gefahr: Entscheide dauern länger, weniger Gewinn kurzfristig</td></tr></table><p><b>Dieselgate (VW, 2015):</b> VW manipulierte mit einer Software die Abgaswerte von Dieselautos, um Kosten zu sparen und mehr zu verkaufen (Shareholder Value). Kunden, Staat und Umwelt wurden getäuscht. Folgen: Milliardenstrafen, Rückrufe, Vertrauensverlust und fallender Aktienkurs. Am Ende schadete es also <b>auch den Aktionären</b>.</p><p>Merksatz: <b>Wer nur an die Aktionäre denkt, schadet langfristig oft auch ihnen.</b></p><p><b>CSR</b> (Corporate Social Responsibility) heisst: Das Unternehmen übernimmt Verantwortung für Gesellschaft und Umwelt (z. B. Nestlé «Creating Shared Value»). <b>Kritisch:</b> Manchmal ist es nur Werbung (<b>Greenwashing</b>), und das Kerngeschäft schadet trotzdem.</p>',
+     q:'Was ist der Unterschied zwischen Shareholder und Stakeholder Value? Erkläre den Zielkonflikt am Beispiel Dieselgate.',
+     m:'Beim Shareholder Value steht der Nutzen der Eigentümer (Gewinn, Aktienkurs) im Zentrum, beim Stakeholder Value die Interessen aller Anspruchsgruppen. VW wollte mit manipulierten Abgaswerten Kosten sparen und mehr verkaufen, also Gewinn für die Aktionäre. Dabei wurden Kunden, Staat und Umwelt getäuscht. Deshalb kam es zu Strafen und Vertrauensverlust, und am Ende fiel auch der Aktienkurs.'},
+    {t:'Ablauf der strategischen Planung',
+     z:'Sie kennen die Abläufe einer strategischen Planung.',
+     h:'<p><b>Strategische Unternehmensführung</b> = Koordination und Gesamtsteuerung eines Unternehmens.</p><ol><li><b>Vision, Werte, Leitbild</b> festlegen. <i>What is our winning aspiration?</i></li><li><b>Analyse der Ausgangslage</b> (SWOT). <i>Where will we play?</i></li><li><b>Strategie entwickeln</b> (Wettbewerbsstrategie). <i>How will we win?</i></li><li><b>Umsetzung</b> mit dem Unternehmenskonzept (Leistung, Finanzen, Soziales). <i>What capabilities must be in place?</i></li><li><b>Evaluation / Strategiekontrolle.</b> <i>What management systems must be in place?</i></li></ol><p>Das Ganze ist ein <b>Kreislauf</b>: Die Ergebnisse der Kontrolle fliessen in die nächste Strategie ein.</p><p>Beispiel <b>Oil of Olay</b>: Das Produkt für 3.99 $ galt als Creme «für alte Damen» und verlor Marktanteile. Mögliche Wege: Produkt aufgeben, billiger machen oder neu als Premium-Marke positionieren. P&amp;G wählte die Premium-Positionierung (Differenzierung) mit höherem Preis.</p>',
+     q:'Beschreibe die Schritte der strategischen Planung in der richtigen Reihenfolge.',
+     m:'Zuerst werden Vision, Werte und Leitbild festgelegt. Dann wird die Ausgangslage analysiert, z. B. mit einer SWOT-Analyse. Danach wird die Strategie entwickelt und mit dem Unternehmenskonzept umgesetzt. Zum Schluss wird die Strategie kontrolliert, und die Ergebnisse fliessen in die nächste Planung ein (Kreislauf).'},
+    {t:'Vision, Werte, Leitbild, Strategie',
+     z:'Sie können den Unterschied zwischen Vision, Werte, Leitbild und Strategie erläutern.',
+     h:'<table><tr><th>Begriff</th><th>Frage</th><th>Merkmale</th></tr><tr><td><b>Vision</b></td><td>Wohin wollen wir langfristig?</td><td>kurzes, motivierendes Zukunftsbild, sehr langfristig</td></tr><tr><td><b>Werte</b></td><td>Was ist uns wichtig?</td><td>Grundhaltungen für das Handeln, z. B. Ehrlichkeit, Nachhaltigkeit, Respekt</td></tr><tr><td><b>Leitbild</b></td><td>Wer sind wir, und wie verhalten wir uns?</td><td>schriftliche Grundsätze gegenüber den Anspruchsgruppen, <b>allgemein</b>, langfristig, meist <b>öffentlich</b></td></tr><tr><td><b>Strategie</b></td><td>Wie erreichen wir unsere Ziele konkret?</td><td><b>konkreter</b> Plan für 3 bis 5 Jahre: Märkte, Produkte, Wettbewerbsvorteil, meist <b>intern / vertraulich</b></td></tr></table><p><b>Leitbild vs. Strategie:</b> Das Leitbild sagt allgemein, <i>wie</i> sich das Unternehmen verhält, und ist öffentlich. Die Strategie sagt konkret, <i>womit und wo</i> es gewinnen will, ist mittelfristig und geheim.</p><p>Reihenfolge: Vision → Werte → Leitbild → Strategie (vom Allgemeinen zum Konkreten).</p>',
+     q:'Wie unterscheidet sich die Strategie vom Leitbild?',
+     m:'Das Leitbild beschreibt allgemein und langfristig, wie sich das Unternehmen gegenüber den Anspruchsgruppen verhält, und ist meist öffentlich. Die Strategie ist konkreter: Sie legt für etwa 3 bis 5 Jahre fest, auf welchen Märkten und mit welchen Produkten das Unternehmen gewinnen will, und ist meist vertraulich.'},
+    {t:'SWOT-Analyse',
+     z:'Sie können eine SWOT-Analyse vornehmen.',
+     h:'<table><tr><th></th><th>positiv</th><th>negativ</th></tr><tr><td><b>intern</b> (Unternehmen selbst, beeinflussbar)</td><td><b>S</b>trengths: Stärken</td><td><b>W</b>eaknesses: Schwächen</td></tr><tr><td><b>extern</b> (Umwelt, Markt, Umweltsphären)</td><td><b>O</b>pportunities: Chancen</td><td><b>T</b>hreats: Gefahren</td></tr></table><p><b>Wichtig:</b> Stärken und Schwächen kommen aus dem Unternehmen, Chancen und Gefahren von aussen. Ein Trend wie «Leute essen gesünder» ist nie eine Schwäche, sondern eine Chance oder Gefahr.</p><p><b>Beispiel McDonald’s:</b></p><ul><li><b>S:</b> weltbekannte Marke, schnell und standardisiert, viele Standorte</li><li><b>W:</b> ungesundes Image, hohe Personalfluktuation</li><li><b>O:</b> vegetarische Produkte, Lieferdienste, App und Bestellterminals</li><li><b>T:</b> Gesundheitstrend, Konkurrenz (Burger King, lokale Burgerläden), steigende Rohstoffpreise</li></ul><p>Danach: Stärken nutzen, um Chancen zu packen, und Schwächen abbauen, um Gefahren abzuwehren.</p>',
+     q:'Erstelle eine SWOT-Analyse für McDonald’s mit je einem Punkt.',
+     m:'Stärke: weltbekannte Marke. Schwäche: ungesundes Image. Chance: wachsende Nachfrage nach vegetarischen Produkten. Gefahr: Konkurrenz und Gesundheitstrend. Stärken und Schwächen sind intern, Chancen und Gefahren kommen von aussen.'},
+    {t:'Wettbewerbsstrategien',
+     z:'Sie können entscheiden, welche Wettbewerbsstrategie ein Unternehmen verfolgt.',
+     h:'<table><tr><th>Strategie</th><th>Bedeutung</th><th>Beispiel</th></tr><tr><td><b>Aggressive Preisstrategie</b> (Kostenführerschaft)</td><td>Das Unternehmen ist <b>billiger</b> als alle anderen, mit tiefen Kosten und grosser Menge.</td><td>DollarShaveClub, Denner, Aldi</td></tr><tr><td><b>Differenzierungsstrategie</b></td><td>Das Produkt ist <b>besser oder anders</b> (Qualität, Design, Marke), deshalb darf es mehr kosten.</td><td>Apple iPhone, V-Zug</td></tr><tr><td><b>Nischenstrategie</b></td><td>Konzentration auf ein <b>kleines, spezielles Marktsegment</b>.</td><td>Tesla (anfangs Elektro-Sportwagen), Fairphone</td></tr><tr><td><b>Gesamtmarktstrategie</b></td><td>Angebot für die <b>ganze Branche</b>, alle Bedürfnisse.</td><td>Kuoni (ganzer Reisemarkt)</td></tr></table><p><b>Aufgabe aus dem Dossier:</b></p><ul><li><b>Denner:</b> aggressive Preisstrategie, der Discounter wirbt mit tiefen Preisen.</li><li><b>Globus Delicatessa:</b> Differenzierung (Premium-Qualität, Atmosphäre, hoher Preis); mit Begründung ist auch Nische vertretbar.</li><li><b>V-Zug:</b> Differenzierung, Schweizer Qualität und Langlebigkeit zu hohem Preis.</li><li><b>Fairphone:</b> Nische, faire und reparierbare Smartphones für umweltbewusste Kunden.</li></ul><p>An der Prüfung zählt die <b>Begründung</b>: Preis? Qualität? kleine Zielgruppe? ganzer Markt?</p>',
+     q:'Welche Wettbewerbsstrategie verfolgen Denner und Fairphone? Begründe.',
+     m:'Denner verfolgt eine aggressive Preisstrategie, weil der Discounter mit möglichst tiefen Preisen viele Kunden gewinnen will. Fairphone verfolgt eine Nischenstrategie, weil es sich auf eine kleine Zielgruppe konzentriert, die faire und reparierbare Smartphones will.'},
+    {t:'Unternehmenskonzept: Bereiche und Ebenen',
+     z:'Sie können ein Szenario in einem Unternehmenskonzept den drei Bereichen, Zielen, Mitteln und Methoden (Verfahren) zuordnen.',
+     h:'<p>Das <b>Unternehmenskonzept</b> setzt die Strategie um. Es hat <b>3 Bereiche</b>:</p><ul><li><b>Leistungswirtschaftlich:</b> Produkte, Dienstleistungen, Kunden, Markt</li><li><b>Finanzwirtschaftlich:</b> Kapital, Gewinn, Liquidität</li><li><b>Sozial</b>: Mitarbeitende und gesellschaftliche Anliegen</li></ul><p>Jeder Bereich hat <b>3 Ebenen</b>:</p><ul><li><b>Ziele:</b> <i>Was</i> soll erreicht werden?</li><li><b>Mittel:</b> <i>Womit</i> erreichen wir es? (Geld, Maschinen, Personal, Filialen)</li><li><b>Verfahren (Methoden):</b> <i>Wie</i> erreichen wir es? (Vorgehen, Massnahme)</li></ul><table><tr><th>McDonald’s</th><th>Ziele</th><th>Mittel</th><th>Verfahren</th></tr><tr><td>Leistung</td><td>Umsatz +5 %, neues Vegi-Menü</td><td>Filialen, Küchen, App</td><td>Werbekampagne, Bestellterminals</td></tr><tr><td>Finanzen</td><td>höherer Gewinn, genug Liquidität</td><td>Eigen- und Fremdkapital</td><td>Kredit aufnehmen, Kosten senken</td></tr><tr><td>Soziales</td><td>zufriedene Mitarbeitende, weniger CO2</td><td>Löhne, Lehrstellen, Weiterbildung</td><td>Schulungsprogramm, Mitarbeitergespräche</td></tr></table><p>Trick: Steht eine <b>Zahl oder ein Wunsch</b> da → Ziel. Ein <b>Ding / Geld / Personal</b> → Mittel. Ein <b>Tun</b> → Verfahren.</p>',
+     q:'Ordne zu: «Wir wollen den Gewinn um 10 % steigern», «Wir nehmen einen Bankkredit auf», «Neue Kaffeemaschinen».',
+     m:'«Gewinn um 10 % steigern» ist ein Ziel im finanzwirtschaftlichen Bereich. «Bankkredit aufnehmen» ist ein Verfahren im finanzwirtschaftlichen Bereich. «Neue Kaffeemaschinen» sind ein Mittel im leistungswirtschaftlichen Bereich.'},
+    {t:'Strategiekontrolle',
+     z:'Sie können die Strategiekontrolle beschreiben.',
+     h:'<p>Die Strategiekontrolle läuft <b>während des ganzen Prozesses</b> und fliesst am Ende in die neue Strategie ein. Es ist ein <b>Kreislauf</b>.</p><ol><li><b>Kontrolle der Annahmen:</b> Stimmen die Annahmen vom Anfang noch, oder hat sich etwas verändert? (z. B. neue Konkurrenz, Krise)</li><li><b>Kontrolle der Umsetzung:</b> Gab es Schwierigkeiten bei der Umsetzung?</li><li><b>Kontrolle der Wirksamkeit:</b> Wurden die Unternehmensziele erreicht?</li></ol><p>Eselsbrücke: <b>A-U-W</b>: Annahmen, Umsetzung, Wirksamkeit.</p>',
+     q:'Beschreibe die drei Ebenen der Strategiekontrolle.',
+     m:'Bei der Kontrolle der Annahmen prüft man, ob die Annahmen vom Anfang noch stimmen. Bei der Kontrolle der Umsetzung prüft man, ob es Schwierigkeiten gab. Bei der Kontrolle der Wirksamkeit prüft man, ob die Ziele erreicht wurden. Die Kontrolle läuft dauernd und fliesst in die nächste Strategie ein.'}
+  ],
+  cards:[
+    ['Modell','Vereinfachte Abbildung der Wirklichkeit, zeigt nur das Wesentliche'],
+    ['Anspruchsgruppen (Stakeholder)','Gruppen mit Interessen an das Unternehmen: Kunden, Mitarbeitende, Eigen- und Fremdkapitalgeber, Lieferanten, Konkurrenz, Staat, Institutionen'],
+    ['Eigenkapitalgeber','Eigentümer und Aktionäre: wollen Gewinn, Dividende und Mitsprache'],
+    ['Fremdkapitalgeber','z. B. Bank: will Zins und Rückzahlung des Kredits'],
+    ['Institutionen','Verbände, NGOs (z. B. Greenpeace), Medien, Gewerkschaften'],
+    ['Umweltsphären','Ökologisch, technologisch, ökonomisch, sozial (gesellschaftlich)'],
+    ['Ökologische Umweltsphäre','Natur, Klima, Rohstoffe, Energie'],
+    ['Technologische Umweltsphäre','Neue Technik, Digitalisierung, KI'],
+    ['Ökonomische Umweltsphäre','Konjunktur, Zinsen, Wechselkurse, Arbeitslosigkeit'],
+    ['Soziale Umweltsphäre','Werte, Trends, Bevölkerungsentwicklung, Politik und Recht'],
+    ['Zielharmonie','Ein Ziel fördert das andere'],
+    ['Zielkonflikt','Ein Ziel behindert das andere'],
+    ['Zielneutralität','Die Ziele beeinflussen sich nicht'],
+    ['Shareholder Value','Fokus auf den Nutzen der Eigentümer: Gewinn und Aktienkurs'],
+    ['Stakeholder Value','Interessen aller Anspruchsgruppen werden berücksichtigt'],
+    ['CSR','Corporate Social Responsibility: Verantwortung des Unternehmens für Gesellschaft und Umwelt'],
+    ['Greenwashing','Sich umweltfreundlicher darstellen, als man ist'],
+    ['Strategische Unternehmensführung','Koordination und Gesamtsteuerung eines Unternehmens'],
+    ['Vision','Langfristiges, motivierendes Zukunftsbild: Wohin wollen wir?'],
+    ['Werte','Grundhaltungen für das Handeln, z. B. Ehrlichkeit, Nachhaltigkeit'],
+    ['Leitbild','Schriftliche, allgemeine Grundsätze zum Verhalten gegenüber den Anspruchsgruppen, öffentlich'],
+    ['Strategie','Konkreter, mittelfristiger Plan (3 bis 5 Jahre): wo und wie wir gewinnen, meist vertraulich'],
+    ['SWOT','Strengths, Weaknesses (intern), Opportunities, Threats (extern)'],
+    ['Aggressive Preisstrategie','Billiger sein als alle anderen, tiefe Kosten, grosse Menge'],
+    ['Differenzierungsstrategie','Besseres oder einzigartiges Produkt zu höherem Preis'],
+    ['Nischenstrategie','Konzentration auf ein kleines, spezielles Marktsegment'],
+    ['Gesamtmarktstrategie','Angebot für die ganze Branche und alle Bedürfnisse'],
+    ['Unternehmenskonzept','Setzt die Strategie um: Bereiche Leistung, Finanzen, Soziales mit den Ebenen Ziele, Mittel, Verfahren'],
+    ['Ziele (Konzept)','Was soll erreicht werden?'],
+    ['Mittel (Konzept)','Womit erreichen wir die Ziele? (Geld, Maschinen, Personal)'],
+    ['Verfahren (Konzept)','Wie erreichen wir die Ziele? (Vorgehen, Massnahme)'],
+    ['Strategiekontrolle','Kontrolle der Annahmen, der Umsetzung und der Wirksamkeit, als Kreislauf']
+  ]
+};
+// [Lernziel-Index, Frage, Antworten (die erste ist richtig), Erklärung]
+const K2_Q = [
+  [0,'Was ist ein Modell?',['Eine vereinfachte Abbildung der Wirklichkeit','Eine genaue Kopie der Wirklichkeit','Ein Gesetz für Unternehmen','Eine Strategie für den Markt'],'Es zeigt nur das Wesentliche.'],
+  [0,'Was ist ein Nachteil eines Modells?',['Details fehlen, es kann die Wirklichkeit verfälschen','Es ist zu unübersichtlich','Es zeigt keine Zusammenhänge','Es ist immer falsch'],''],
+  [1,'Welche Gruppe ist eine Anspruchsgruppe?',['Lieferanten','Die ökologische Sphäre','Die Konjunktur','Die Digitalisierung'],'Sphären und Trends sind Umweltsphären, keine Anspruchsgruppen.'],
+  [1,'Was wollen Fremdkapitalgeber vor allem?',['Zins und Rückzahlung','Mitsprache im Verwaltungsrat','Einen hohen Lohn','Tiefe Preise'],''],
+  [1,'Was wollen Eigenkapitalgeber vor allem?',['Gewinn bzw. Dividende','Zins und Rückzahlung','Pünktliche Bezahlung ihrer Rechnungen','Steuern'],''],
+  [1,'Welche Aufzählung nennt die vier Umweltsphären?',['ökologisch, technologisch, ökonomisch, sozial','ökologisch, politisch, finanziell, kulturell','Kunden, Staat, Lieferanten, Konkurrenz','Leistung, Finanzen, Soziales, Recht'],'Eselsbrücke Ö-T-Ö-S.'],
+  [2,'Herr Grob nimmt bei der UBS einen Kredit auf. Was ist die UBS?',['Fremdkapitalgeber','Eigenkapitalgeber','Lieferant','Institution'],''],
+  [2,'Budosport Zürich verkauft der Kampfsportschule Matten. Was ist Budosport?',['Lieferant','Kunde','Konkurrenz','Fremdkapitalgeber'],''],
+  [2,'Greenpeace ehrt die Kampfsportschule. Zu welcher Anspruchsgruppe gehört Greenpeace?',['Institutionen','Staat','Kunden','Konkurrenz'],'NGOs, Verbände und Medien sind Institutionen.'],
+  [2,'Die Stadt Zürich schickt eine Steuerrechnung. Welche Anspruchsgruppe?',['Staat','Institution','Fremdkapitalgeber','Lieferant'],''],
+  [2,'Die Zinsen steigen stark. Welche Umweltsphäre?',['Ökonomische','Ökologische','Technologische','Soziale'],''],
+  [2,'Immer mehr Kunden buchen ihr Training per App. Welche Umweltsphäre?',['Technologische','Ökonomische','Soziale','Ökologische'],''],
+  [2,'Wegen Trockenheit wird Wasser knapp. Welche Umweltsphäre?',['Ökologische','Soziale','Ökonomische','Technologische'],''],
+  [2,'Die Bevölkerung wird immer älter und gesundheitsbewusster. Welche Umweltsphäre?',['Soziale (gesellschaftliche)','Ökologische','Technologische','Ökonomische'],''],
+  [3,'«Bessere Qualität» und «zufriedenere Kunden»: Welche Zielbeziehung?',['Zielharmonie','Zielkonflikt','Zielneutralität','Keine'],'Das eine Ziel fördert das andere.'],
+  [3,'«Höhere Löhne» und «höherer Gewinn»: Welche Zielbeziehung?',['Zielkonflikt','Zielharmonie','Zielneutralität','Zielidentität'],'Höhere Löhne sind Kosten und schmälern den Gewinn.'],
+  [3,'«Neues Firmenlogo» und «tiefere Heizkosten»: Welche Zielbeziehung?',['Zielneutralität','Zielharmonie','Zielkonflikt','Zielkomplementarität'],''],
+  [3,'Was bedeutet Zielharmonie?',['Ein Ziel fördert das andere','Ein Ziel behindert das andere','Die Ziele sind gleich','Die Ziele beeinflussen sich nicht'],''],
+  [4,'Was steht beim Shareholder Value im Zentrum?',['Der Nutzen der Eigentümer (Gewinn, Aktienkurs)','Die Interessen aller Anspruchsgruppen','Der Umweltschutz','Die Mitarbeitenden'],''],
+  [4,'Was bedeutet Stakeholder Value?',['Die Interessen aller Anspruchsgruppen werden berücksichtigt','Nur die Aktionäre zählen','Nur der Staat zählt','Der Gewinn wird maximiert'],''],
+  [4,'Warum schadete Dieselgate am Ende auch den Aktionären von VW?',['Strafen und Vertrauensverlust liessen den Aktienkurs fallen','Weil die Aktionäre die Software programmiert hatten','Weil VW die Löhne erhöhen musste','Es schadete den Aktionären nicht'],'Kurzfristiger Gewinn, langfristiger Schaden.'],
+  [4,'Was ist Greenwashing?',['Sich umweltfreundlicher darstellen, als man wirklich ist','Eine Methode, Autos zu reinigen','Ein Umweltgesetz','Eine Wettbewerbsstrategie'],'Darum muss man CSR-Beispiele kritisch betrachten.'],
+  [4,'Kunden wollen tiefe Preise, Lieferanten hohe Preise. Was ist das?',['Ein Zielkonflikt zwischen Anspruchsgruppen','Eine Zielharmonie','Eine Umweltsphäre','Eine SWOT-Analyse'],''],
+  [5,'Was kommt in der strategischen Planung zuerst?',['Vision, Werte und Leitbild','Strategiekontrolle','Unternehmenskonzept','Wettbewerbsstrategie'],''],
+  [5,'Welche Reihenfolge stimmt?',['Vision → Analyse (SWOT) → Strategie → Umsetzung → Kontrolle','Strategie → Vision → Kontrolle → SWOT → Umsetzung','SWOT → Kontrolle → Vision → Strategie → Umsetzung','Umsetzung → Strategie → Vision → SWOT → Kontrolle'],''],
+  [5,'Warum ist die strategische Planung ein Kreislauf?',['Die Ergebnisse der Kontrolle fliessen in die nächste Strategie ein','Weil sie jedes Jahr gleich ist','Weil der Staat es verlangt','Weil das Leitbild jährlich ändert'],''],
+  [6,'Was ist eine Vision?',['Ein langfristiges, motivierendes Zukunftsbild','Ein detaillierter Plan für 3 Jahre','Eine Liste von Produkten','Eine Analyse der Konkurrenz'],''],
+  [6,'Was unterscheidet die Strategie vom Leitbild?',['Die Strategie ist konkreter, mittelfristig und meist vertraulich','Die Strategie ist allgemeiner und öffentlich','Es gibt keinen Unterschied','Das Leitbild ist geheim'],''],
+  [6,'«Wir behandeln alle Kunden und Mitarbeitenden respektvoll.» Wo steht so ein Satz?',['Im Leitbild','In der Strategie','In der SWOT-Analyse','In der Bilanz'],'Allgemeiner Grundsatz zum Verhalten gegenüber den Anspruchsgruppen.'],
+  [6,'«Wir eröffnen bis 2029 zehn neue Filialen in der Westschweiz.» Was ist das?',['Teil der Strategie','Die Vision','Ein Wert','Teil des Leitbilds'],'Konkret, mittelfristig.'],
+  [7,'Was gehört bei der SWOT-Analyse zur internen Analyse?',['Stärken und Schwächen','Chancen und Gefahren','Nur die Chancen','Nur die Konkurrenz'],''],
+  [7,'«Immer mehr Menschen essen vegetarisch» ist für McDonald’s …',['eine Chance (Opportunity)','eine Stärke (Strength)','eine Schwäche (Weakness)','ein Wert'],'Ein Trend kommt von aussen, also Chance oder Gefahr.'],
+  [7,'«McDonald’s hat eine weltbekannte Marke» ist …',['eine Stärke','eine Chance','eine Gefahr','eine Schwäche'],''],
+  [7,'Wofür steht das T in SWOT?',['Threats (Gefahren)','Trends','Targets (Ziele)','Technology'],''],
+  [8,'Denner verkauft möglichst günstig. Welche Wettbewerbsstrategie?',['Aggressive Preisstrategie','Differenzierungsstrategie','Nischenstrategie','Gesamtmarktstrategie'],''],
+  [8,'Apple verkauft iPhones teuer, weil Design und Marke einzigartig sind. Welche Strategie?',['Differenzierungsstrategie','Aggressive Preisstrategie','Gesamtmarktstrategie','Nischenstrategie'],''],
+  [8,'Fairphone verkauft faire, reparierbare Handys für eine kleine Zielgruppe. Welche Strategie?',['Nischenstrategie','Gesamtmarktstrategie','Aggressive Preisstrategie','Differenzierungsstrategie'],''],
+  [8,'Kuoni bietet Reisen für alle Bedürfnisse an. Welche Strategie?',['Gesamtmarktstrategie','Nischenstrategie','Aggressive Preisstrategie','Differenzierungsstrategie'],''],
+  [8,'V-Zug verkauft langlebige Schweizer Haushaltsgeräte zu hohen Preisen. Welche Strategie?',['Differenzierungsstrategie','Aggressive Preisstrategie','Gesamtmarktstrategie','Nischenstrategie'],''],
+  [9,'Welche drei Bereiche hat das Unternehmenskonzept?',['Leistung, Finanzen, Soziales','Ziele, Mittel, Verfahren','Vision, Leitbild, Strategie','Kunden, Staat, Lieferanten'],'Ziele, Mittel, Verfahren sind die Ebenen.'],
+  [9,'«Wir wollen den Umsatz um 5 % steigern.» Welche Ebene?',['Ziel','Mittel','Verfahren','Kontrolle'],''],
+  [9,'«Wir kaufen neue Fritteusen.» Welche Ebene?',['Mittel','Ziel','Verfahren','Vision'],'Ein Ding, mit dem man das Ziel erreicht.'],
+  [9,'«Wir führen jedes Jahr Mitarbeitergespräche durch.» Bereich und Ebene?',['Sozial, Verfahren','Finanzen, Mittel','Leistung, Ziel','Sozial, Ziel'],''],
+  [9,'«Wir nehmen einen Bankkredit auf.» Bereich?',['Finanzwirtschaftlich','Leistungswirtschaftlich','Sozial','Ökologisch'],''],
+  [9,'Welche Frage beantwortet die Ebene «Verfahren»?',['Wie erreichen wir die Ziele?','Was wollen wir erreichen?','Womit erreichen wir die Ziele?','Wer sind unsere Kunden?'],''],
+  [10,'Welche drei Ebenen hat die Strategiekontrolle?',['Annahmen, Umsetzung, Wirksamkeit','Ziele, Mittel, Verfahren','Stärken, Schwächen, Chancen','Vision, Leitbild, Strategie'],'Eselsbrücke A-U-W.'],
+  [10,'«Wurden die Unternehmensziele erreicht?» Welche Kontrolle?',['Kontrolle der Wirksamkeit','Kontrolle der Annahmen','Kontrolle der Umsetzung','Budgetkontrolle'],''],
+  [10,'Ein neuer Konkurrent eröffnet nebenan. Welche Kontrolle ist jetzt wichtig?',['Kontrolle der Annahmen','Kontrolle der Wirksamkeit','Kontrolle der Umsetzung','Keine'],'Die Ausgangslage hat sich geändert.'],
+  [10,'Wann findet die Strategiekontrolle statt?',['Während des ganzen Prozesses','Nur ganz am Ende','Nur am Anfang','Nur wenn es Probleme gibt'],'']
+];
+const K2_QUIZ = K2_Q.map(r => ({q:r[1], a:r[2], x:r[3]}));
+function bankK2(){
+  const B = [];
+  K2_Q.forEach((r,i) => B.push({topic:'K2: ' + K2.goals[r[0]].t, key:'k2q'+i, make:() => mcQ({q:r[1], a:r[2], x:r[3]})}));
+  const C = [];
+  addCardQs(C, K2.cards, 'K2: Begriffe');
+  C.forEach(x => { x.key = 'k2' + x.key; B.push(x); });
+  return {topics:K2.goals.map(g => 'K2: ' + g.t).concat(['K2: Begriffe']), bank:B};
+}
+function viewK2Overview(v){
+  const g = store.get('bw.goals',{}), date = store.get('bw.date', K2_EXAM), n = K2.goals.filter((_,i) => g[i]).length, d = examDays({id:'bw'});
+  const big = d===null ? '' : d>0 ? `<div class="big">${d}</div><div><h3 style="margin:0">Tag${d===1?'':'e'} bis zur Prüfung</h3><p class="muted" style="margin:var(--s1) 0 0">${pDate(date).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>`
+    : d===0 ? '<div class="big">0</div><h3>Heute ist die Prüfung. Viel Erfolg!</h3>' : '<div class="big">–</div><h3>Die Prüfung ist vorbei</h3>';
+  v.innerHTML = `<div class="card countdown">${big}
+      <div class="row" style="margin-left:auto"><label class="muted" for="bwdate">Prüfungsdatum</label><input type="date" id="bwdate" value="${esc(date)}"></div></div>
+    <div class="card"><h3>${esc(K2.chapter)}</h3><p class="muted">Lernplan für 2½ Stunden:</p><ol>
+      <li><b>Theorie</b> (45 Min.): alle 11 Lernziele lesen, Tabellen abschreiben hilft.</li>
+      <li><b>Karteikarten</b> (20 Min.): alle Begriffe, bis jede Karte sitzt.</li>
+      <li><b>Übungen</b> (40 Min.): Quiz und die 11 Prüfungsfragen in eigenen Worten.</li>
+      <li><b>Probetest</b> (30 Min.): nur die K2-Themen wählen, dann die Fehler nochmals anschauen.</li></ol>
+      <p class="muted" style="font-size:var(--t-xs)">Viele Seiten im Dossier sind Bilder oder Lücken zum Ausfüllen. Die Erklärungen hier sind selbst geschrieben, vergleiche sie mit deinem Lehrmittel (S. 28 bis 30). Kapitel 1 findest du weiterhin unter Theorie und Übungen.</p>
+      <div class="row"><button class="btn" data-go="theory">Zur Theorie</button><button class="btn ghost" data-go="ex">Übungen</button><button class="btn ghost" data-go="test">Probetest</button><button class="btn ghost" data-go="cards">Karteikarten</button></div></div>
+    <div class="card"><h3>Lernziele: Was kann ich schon?</h3><p class="muted">${n} von ${K2.goals.length} abgehakt. Hake nur ab, was du in eigenen Worten erklären kannst.</p>
+      <div class="progress" style="margin-bottom:var(--s2)"><i style="width:${Math.round(n/K2.goals.length*100)}%"></i></div>
+      ${K2.goals.map((x,i) => `<label class="goal"><input type="checkbox" data-g="${i}" ${g[i]?'checked':''}><span><b>${i+1}.</b> ${esc(x.z)}</span></label>`).join('')}</div>`;
+  v.querySelectorAll('[data-g]').forEach(c => c.onchange = () => { const gg = store.get('bw.goals',{}); gg[c.dataset.g] = c.checked; store.set('bw.goals',gg); viewK2Overview(v); renderSide(); });
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); });
+  $('#bwdate').onchange = ev => { store.set('bw.date', ev.target.value); viewK2Overview(v); renderSide(); };
+}
+function k2ExCard(){
+  return `<div class="card"><h3>Kapitel 2: Prüfungsfragen in eigenen Worten</h3><p class="muted">Beantworte jede Frage zuerst laut oder auf Papier, dann vergleiche mit der Musterantwort. Der Schnelltest oben fragt nur Kapitel 2 ab.</p>
+    ${K2.goals.map((x,i) => `<details class="bgq"><summary><b>${i+1}.</b> ${esc(x.q)}</summary><p>${esc(x.m)}</p></details>`).join('')}</div>`;
+}
+const BANKS = {bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBN, bg:bankBG};
 
 // Themen werden reihum gemischt, damit jedes gewählte Thema vorkommt
 function buildPTest(sid, n, topics){
@@ -3240,7 +3423,7 @@ function bankBN(){
   addCardQs(B, BN.cards, CH_T.b);
   return {topics:Object.values(CH_T), bank:B};
 }
-function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
+function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
 const goLab = sec => { LAB.sec = sec; tab = 'lab'; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); };
 const BN_EXAM = '2026-11-09';   // laut Teams, kann im Feld geändert werden
 function viewBNOverview(v){
@@ -3907,7 +4090,7 @@ function render(){
   renderSide();
   const s = SUBJECTS.find(x => x.id===cur);
   const rs = document.documentElement.style; rs.setProperty('--c', s.color); rs.setProperty('--g1', s.g1); rs.setProperty('--g2', s.g2);
-  const st = subjStatus(s), chapter = s.id==='bw' ? BW.chapter : s.id==='bn' ? BN.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : 'Noch keine Unterlagen eingebaut';
+  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : 'Noch keine Unterlagen eingebaut';
   const kick = s.kick || ['BIN26a','BMZ'].concat(s.teacher ? [s.teacher] : []).join(' · '), R = 34, C = 2*Math.PI*R;
   const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['lab','Labor']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
   $('#main').innerHTML = `
@@ -6879,9 +7062,10 @@ const G_EXAMS = [
   {s:'bg', d:'2026-09-28', t:'Prüfung Dossier Aufklärung', info:''},
   {s:'bw', d:'2026-11-02', t:'Prüfung Kapitel 1', info:'online'},
   {s:'bn', d:'2026-11-09', t:'Prüfung Chemie', info:'nicht grafikfähiger Taschenrechner'},
-  {s:'bz', d:'2026-11-23', t:'Prüfung Adj. / Adv. + Voci', info:'Leseverstehen, Hörverstehen, Grammaire, Voci, Übersetzung, zählt 1.0'}
+  {s:'bz', d:'2026-11-23', t:'Prüfung Adj. / Adv. + Voci', info:'Leseverstehen, Hörverstehen, Grammaire, Voci, Übersetzung, zählt 1.0'},
+  {s:'bw', d:'2026-12-07', t:'Prüfung Kapitel 2', info:'Unternehmensmodell und Strategie'}
 ];
-const G_NODATE = [['bw','Wirtschaft und Recht: Kapitel 2 «Unternehmensmodell und Strategie»: Dossier im Team, Termin noch offen'], ['bg','Geschichte und Politik: Prüfung «Die amerikanische Revolution 1763–1789» nächste Woche, Datum unter Geschichte eintragbar']];   // zählen zum Gesamtschnitt der Berufsmaturität
+const G_NODATE = [['bg','Geschichte und Politik: Prüfung «Die amerikanische Revolution 1763–1789» nächste Woche, Datum unter Geschichte eintragbar']];   // zählen zum Gesamtschnitt der Berufsmaturität
 const G_SVG = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
   del:'<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -7097,6 +7281,7 @@ function viewOverview(v, s){
   if(s.id==='bn') return viewBNOverview(v);
   if(s.id==='m3') return viewM3Overview(v);
   if(s.id==='bg') return viewBGOverview(v);
+  if(s.id==='bw') return viewK2Overview(v);
   if(s.id!=='bw'){
     v.innerHTML = `<div class="card"><h3>Noch keine Unterlagen</h3>
       <p class="muted">Für dieses Fach sind noch keine Materialien eingebaut. Du kannst schon jetzt eigene Karteikarten und Notizen anlegen.
@@ -7125,7 +7310,8 @@ function viewTheory(v, s){
   if(s.id==='bg'){ v.innerHTML = BG.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join(''); return; }
   if(s.id==='bz'){ v.innerHTML = fzTheory(); fzBindSay(v); fzBindTheory(v); return; }
   if(s.id!=='bw'){ v.innerHTML = `<div class="card empty">Noch keine Theorie für dieses Fach. Nutze vorerst die Notizen.</div>`; return; }
-  v.innerHTML = BW.theory.map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join('');
+  v.innerHTML = K2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join('')
+    + `<div class="sectiontitle">${esc(BW.chapter)}</div>` + BW.theory.map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join('');
 }
 
 function viewNotes(v, s){
@@ -7137,7 +7323,7 @@ function viewNotes(v, s){
 /* ---------- Karteikarten ---------- */
 function viewCards(v, s){
   const own = store.get('cards.'+s.id,[]);
-  const base = s.id==='bw' ? BW.cards : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : [];
+  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : [];
   const all = base.concat(own);
   const known = store.get('known.'+s.id,{});
   let queue = all.map((c,i) => i).filter(i => !known[all[i][0]]);
@@ -7194,7 +7380,8 @@ function viewExercises(v, s){
     : `<div class="card quizhero"><div><h3>Prüfungssimulation</h3>
       <p class="muted" style="margin:0">Wie in der echten Prüfung: Leseverstehen, Hörverstehen, Grammaire, Voci und Übersetzung in einem Test, mit Note und Prognose.</p></div>
       <div class="row"><button class="btn" id="fzSimStart">Simulation starten</button></div></div>`}
-    <div class="sectiontitle">Übungen aus den Unterlagen · ${done} / ${EXERCISES.length} erledigt</div>
+    ${cur==='bw' ? k2ExCard() : ''}
+    <div class="sectiontitle">${cur==='bw' ? 'Kapitel 1: ' : ''}Übungen aus den Unterlagen · ${done} / ${EXERCISES.length} erledigt</div>
     <div class="exgrid">${EXERCISES.map((e,n) => { const r=sc[e.id];
       const st = !r ? 'noch offen' : r.done ? 'erledigt' : r.total ? `${r.got} / ${r.total} richtig` : 'angefangen';
       const pct = !r ? 0 : r.total ? Math.round(r.got/r.total*100) : 100;
