@@ -494,6 +494,12 @@ svg circle.cp,svg circle.cn{stroke:rgba(0,0,0,.28);stroke-width:.6}
 .bgq>summary{cursor:pointer}
 .bgq>p{margin:var(--s2) 0 0;padding:var(--s2) var(--s3);border-radius:var(--r-ctl);background:var(--sunken)}
 
+/* ---------- Modul 231: Prüfungsmodus ---------- */
+.m2xbar{position:sticky;top:var(--s2);z-index:5;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.m2xbar #m2xTime{font:700 var(--t-l)/1 var(--f-head);font-variant-numeric:tabular-nums}
+.m2xbar .btn{margin-left:auto}
+@media (max-width:760px){.m2xbar{top:calc(53px + var(--s2));padding:var(--s2) var(--s3);flex-wrap:nowrap;gap:var(--s2)}.m2xbar #m2xCnt{font-size:var(--t-xs)}}
+
 /* ---------- Streak, Rangliste, Duell ---------- */
 .actrow{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
 .actflame{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center;color:var(--line-strong)}
@@ -769,7 +775,8 @@ const ICON = {
   bw:'<path d="M3 20h18M6.5 20v-6M12 20V9M17.5 20V4"/>',
   bz:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 3v-11.500A8.500 8.500 0 0 1 11.500 3h1A8.500 8.500 0 0 1 21 11.500z"/>',
   m3:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 4l-3 16"/>',
-  bg:'<path d="M3 9.500 12 4l9 5.500M5.500 9.500V18M10 9.500V18M14 9.500V18M18.500 9.500V18M3 20.500h18"/>'
+  bg:'<path d="M3 9.500 12 4l9 5.500M5.500 9.500V18M10 9.500V18M14 9.500V18M18.500 9.500V18M3 20.500h18"/>',
+  m2:'<path d="M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
 };
 const iconSvg = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>`;
 const SUBJECTS = [
@@ -777,7 +784,8 @@ const SUBJECTS = [
   {id:'bw', short:'BW', label:'Wirtschaft und Recht', name:'Wirtschaft und Recht', teacher:'KoP', color:'#1E9E4A', g1:'#4CD964', g2:'#1E9E4A'},
   {id:'bz', short:'BZ', label:'Französisch', name:'Zweite Landessprache: Französisch', teacher:'', color:'#5856D6', g1:'#A29BFE', g2:'#5856D6'},
   {id:'m3', short:'319', label:'319 Applikationen entwerfen und implementieren', name:'Modul 319: Applikationen entwerfen und implementieren', teacher:'', kick:'TBZ · Modul 319', color:'#C2185B', g1:'#FF7EB6', g2:'#C2185B'},
-  {id:'bg', short:'BG', label:'Geschichte und Politik', name:'Geschichte und Politik', teacher:'ScY', color:'#F2700F', g1:'#FFB347', g2:'#F2700F'}
+  {id:'bg', short:'BG', label:'Geschichte und Politik', name:'Geschichte und Politik', teacher:'ScY', color:'#F2700F', g1:'#FFB347', g2:'#F2700F'},
+  {id:'m2', short:'231', label:'231 Datenschutz und Datensicherheit', name:'Modul 231: Datenschutz und Datensicherheit anwenden', teacher:'', kick:'TBZ · Modul 231', color:'#00897B', g1:'#4DD0C4', g2:'#00897B'}
 ];
 // Mathematik hat keine Lernseite mehr, zählt aber weiter in der Notenübersicht
 const MATH_GRADE = {id:'bm', label:'Mathematik', g1:'#5AC8FA', g2:'#0A84FF'};
@@ -1003,6 +1011,7 @@ function quizPool(){
   if(cur==='m3') return M3_QUIZ;
   if(cur==='bg') return BG_QUIZ;
   if(cur==='bw') return K2_QUIZ;
+  if(cur==='m2') return M2_QUIZ;
   const names = {'1':'Urproduktion','2':'Verarbeitung (Industrie und Gewerbe)','3':'Dienstleistung'};
   const gen = EXERCISES.find(e => e.id==='e2').rows.filter(r => !r[2]).map(r => ({
     q:'Zu welchem Sektor gehört: '+r[0].replace(/^\w\)\s*/,'')+'?',
@@ -2695,7 +2704,268 @@ function k2ExCard(){
   return `<div class="card"><h3>Kapitel 2: Prüfungsfragen in eigenen Worten</h3><p class="muted">Beantworte jede Frage zuerst laut oder auf Papier, dann vergleiche mit der Musterantwort. Der Schnelltest oben fragt nur Kapitel 2 ab.</p>
     ${K2.goals.map((x,i) => `<details class="bgq"><summary><b>${i+1}.</b> ${esc(x.q)}</summary><p>${esc(x.m)}</p></details>`).join('')}</div>`;
 }
-const BANKS = {bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBN, bg:bankBG};
+/* ---------- Modul 231: Datenschutz und Datensicherheit anwenden ---------- */
+// Stoff aus der Zusammenfassung von Noah. Theorieprüfung: 45 Min., Multiple Choice, keine Hilfsmittel. Nicht Prüfungsstoff: Verschlüsselung, Git/Markdown.
+const M2 = {
+  chapter:'Theorieprüfung: 45 Min., Multiple Choice, ohne Hilfsmittel',
+  goals:[
+    {t:'Authentifizierung und Autorisierung',
+     h:'<table><tr><th>Authentifizierung</th><th>Autorisierung</th></tr><tr><td><b>Wer bist du?</b> Identität nachweisen</td><td><b>Was darfst du?</b> Rechte</td></tr><tr><td>Login mit Passwort, Fingerabdruck</td><td>Lesen, Schreiben, Löschen, Admin</td></tr></table><p>Reihenfolge: <b>zuerst authentifizieren, dann autorisieren.</b></p><h4>Die 3 Faktoren</h4><ul><li><b>Wissen:</b> Passwort, PIN, Sicherheitsfrage</li><li><b>Besitz:</b> Smartphone mit TOTP-App, YubiKey, Badge</li><li><b>Biometrie (Sein):</b> Fingerabdruck, Gesicht</li></ul><p><b>MFA</b> = mindestens <b>2 verschiedene Kategorien</b>. Passwort + PIN ist <b>keine</b> MFA (beides Wissen).</p><table><tr><th>MFA-Methode</th><th>Sicherheit</th><th>Schwachstelle</th></tr><tr><td>SMS-Code</td><td>mittel</td><td>SIM-Swapping</td></tr><tr><td>TOTP-App</td><td>hoch</td><td></td></tr><tr><td>Hardware-Token (YubiKey)</td><td>sehr hoch</td><td></td></tr><tr><td>Push-Bestätigung</td><td>hoch</td><td>MFA-Fatigue (so viele Anfragen, bis man genervt bestätigt)</td></tr><tr><td>Biometrie</td><td>hoch</td><td>nicht änderbar, wenn gestohlen</td></tr></table><p><b>Least Privilege:</b> Jede Person bekommt nur die Rechte, die sie für ihre Aufgabe braucht. Rollen: Gast (lesen), Benutzer (lesen und schreiben), Admin (alles).</p>'},
+    {t:'Social Engineering und Passwörter',
+     h:'<p><b>Social Engineering</b> = Menschen manipulieren statt Technik angreifen.</p><p>Ablauf: Ziel recherchieren (<b>OSINT</b>) → Vertrauen aufbauen → Druck, Angst oder Neugier erzeugen → Infos entlocken → Spuren verwischen.</p><table><tr><th>Methode</th><th>Merkmal</th></tr><tr><td>Phishing</td><td>gefälschte Mails oder Webseiten an viele</td></tr><tr><td>Spear Phishing</td><td>gezielt auf <b>eine</b> Person, mit persönlichen Infos</td></tr><tr><td>Vishing</td><td>per <b>Telefon</b> (Voice)</td></tr><tr><td>Pretexting</td><td>erfundene Situation oder Identität («Ich bin vom IT-Support»)</td></tr><tr><td>Baiting</td><td><b>Köder</b>, z. B. USB-Stick auf dem Parkplatz</td></tr></table><p><b>Richtig reagieren:</b> skeptisch bei Dringlichkeit, Identität über eine <b>bekannte</b> Nummer prüfen, nie Passwörter weitergeben, Vorfall melden.</p><h4>Passwörter</h4><ul><li>mindestens 12 Zeichen, einzigartig, keine persönlichen Infos</li><li><b>Passphrase</b> (Kiwi-Balkon-Torte-7-Mond) ist sicherer als ein kurzes komplexes Passwort: Die <b>Länge</b> erhöht die Anzahl Kombinationen viel stärker, und man kann sie sich merken.</li><li><b>Passwortmanager:</b> verschlüsselter Tresor, ein Master-Passwort + MFA (Bitwarden, KeePassXC, 1Password)</li></ul>'},
+    {t:'Datenschutzrecht (revDSG und DSGVO)',
+     h:'<ul><li><b>revDSG</b> (Schweiz) gilt seit dem <b>1. September 2023</b>.</li><li><b>DSGVO</b> (EU) gilt nach dem <b>Marktortprinzip</b> auch für Schweizer Firmen, wenn sie Personen in der EU Waren oder Dienste anbieten oder deren Verhalten beobachten.</li></ul><h4>Besonders schützenswerte Personendaten</h4><p>Gesundheit, Religion / Weltanschauung, politische Ansichten, Biometrie, Genetik, Intimsphäre, Ethnie, strafrechtliche Verfolgung, Sozialhilfe.</p><p>Nicht besonders schützenswert (aber trotzdem Personendaten): Name, Adresse, Geburtsdatum, E-Mail.</p><h4>Datenpanne melden</h4><table><tr><th>DSGVO (EU)</th><th>revDSG (Schweiz)</th></tr><tr><td>an die Aufsichtsbehörde, spätestens <b>72 Stunden</b></td><td>an den <b>EDÖB</b> «so rasch als möglich», wenn ein <b>hohes Risiko</b> für die Betroffenen besteht</td></tr></table><p>Betroffene informieren, wenn es zu ihrem Schutz nötig ist.</p><h4>Auskunftsbegehren</h4><p>Jede Person darf fragen, welche Daten über sie gespeichert sind. Antwort <b>innert 30 Tagen</b>, <b>kostenlos</b>.</p>'},
+    {t:'CIA-Triade',
+     h:'<table><tr><th>Schutzziel</th><th>Bedeutung</th><th>Verletzt, wenn …</th></tr><tr><td><b>C</b>onfidentiality: Vertraulichkeit</td><td>nur Befugte haben Zugriff</td><td>jemand liest unbefugt Daten (Datenleck, Schulter-Blick)</td></tr><tr><td><b>I</b>ntegrity: Integrität</td><td>Daten sind korrekt und unverändert</td><td>Daten werden manipuliert (Preise, Noten, Rechnung)</td></tr><tr><td><b>A</b>vailability: Verfügbarkeit</td><td>Daten und Systeme sind erreichbar</td><td>DDoS, Ransomware, Serverausfall</td></tr></table><p>Trick bei Szenarien: <b>gelesen</b> → C, <b>verändert</b> → I, <b>nicht erreichbar</b> → A. Ransomware verschlüsselt die Daten, also sind sie nicht mehr verfügbar (A). Werden sie dabei auch gestohlen und veröffentlicht, ist zusätzlich C verletzt.</p>'},
+    {t:'Datenschutz vs. Datensicherheit',
+     h:'<table><tr><th>Datenschutz</th><th>Datensicherheit</th></tr><tr><td>schützt <b>Personen</b></td><td>schützt <b>Daten</b></td></tr><tr><td>rechtlich / ethisch, Gesetze (DSG, DSGVO)</td><td>technisch / organisatorisch (Verschlüsselung, Backup, Firewall, Zugriffsschutz)</td></tr><tr><td>Frage: <i>Darf</i> man das mit den Daten machen?</td><td>Frage: Sind die Daten <i>sicher</i>?</td></tr></table><p>Datensicherheit ist <b>Voraussetzung</b> für Datenschutz, aber <b>kein Ersatz</b>.</p><table><tr><th>Beispiel</th><th>betrifft</th></tr><tr><td>Passwort auf Post-it am Bildschirm</td><td>Sicherheit</td></tr><tr><td>Daten ohne Einwilligung an Headhunter</td><td>Schutz</td></tr><tr><td>kein Backup</td><td>Sicherheit</td></tr><tr><td>unnötig Geburtsdatum abfragen</td><td>Schutz (Datensparsamkeit)</td></tr><tr><td>unverschlüsselter USB-Stick mit Patientendaten verloren</td><td>beides</td></tr></table>'},
+    {t:'Online-Anonymität',
+     h:'<p><b>Spuren im Netz:</b> IP-Adresse, Browser-Fingerprint, Cookies, DNS-Anfragen, Metadaten.</p><table><tr><th></th><th>VPN</th><th>Tor</th></tr><tr><td>Funktion</td><td>verschlüsselter Tunnel zum VPN-Server, versteckt die IP vor ISP und Webserver</td><td>3 zufällige Knoten (Entry, Middle, Exit), jeder kennt nur Vorgänger und Nachfolger</td></tr><tr><td>Grenze</td><td>der <b>VPN-Anbieter</b> selbst sieht den Verkehr</td><td><b>Exit-Node</b> sieht Klartext ohne HTTPS, langsam, nur TCP</td></tr></table><p><b>Weitere Tools:</b> uBlock Origin / Privacy Badger (Tracker blocken), Firefox / Brave, DuckDuckGo / Startpage, DNS-over-HTTPS, ProtonMail / PGP.</p><p><b>Grenzen:</b> Fingerprinting und das <b>eigene Verhalten</b> (einloggen, posten) heben die Anonymität auf, auch mit VPN oder Tor.</p>'},
+    {t:'Lizenzmodelle und Urheberrecht',
+     h:'<ul><li>Urheberrecht entsteht <b>automatisch</b>, ohne Anmeldung und ohne ©-Zeichen.</li><li><b>Proprietär:</b> Quellcode geschlossen. <b>Open Source:</b> Quellcode offen.</li></ul><table><tr><th>Lizenz</th><th>Regel</th></tr><tr><td><b>Copyleft (GPL)</b></td><td>Wer veränderten Code <b>weitergibt</b>, muss ihn wieder unter GPL veröffentlichen.</td></tr><tr><td><b>Permissiv (MIT, Apache)</b></td><td>Fast alles erlaubt, auch in proprietärer Software. Nur den Copyright-Hinweis behalten.</td></tr><tr><td><b>LGPL</b></td><td>Die Bibliothek darf in proprietäre Software eingebunden werden.</td></tr></table><h4>Creative Commons</h4><table><tr><th>Kürzel</th><th>Bedeutung</th></tr><tr><td>BY</td><td>Namensnennung</td></tr><tr><td>SA</td><td>Weitergabe unter gleicher Lizenz</td></tr><tr><td>NC</td><td>nicht kommerziell</td></tr><tr><td>ND</td><td>keine Bearbeitung</td></tr><tr><td>CC0</td><td>gemeinfrei, keine Bedingungen</td></tr></table>'},
+    {t:'Privacy-Threats: Cookies, Tracking, Fingerprinting',
+     h:'<table><tr><th>Technik</th><th>Merkmal</th></tr><tr><td>Session-Cookie</td><td>Login, temporär, gelöscht beim Schliessen</td></tr><tr><td>Persistentes Cookie</td><td>bleibt gespeichert, Wiedererkennung</td></tr><tr><td>Third-Party-Cookie</td><td><b>fremde Domain</b>, Tracking über viele Seiten, hohes Risiko</td></tr><tr><td>Tracking-Pixel</td><td>unsichtbares 1×1-Bild, z. B. ob eine E-Mail geöffnet wurde</td></tr><tr><td>Login-Tracking</td><td>eingeloggt bei Google / Meta → über Seiten hinweg erkannt</td></tr><tr><td>Fingerprinting</td><td>Auflösung, Zeitzone, Sprache, User-Agent, Schriften, Canvas, WebGL machen den Browser eindeutig, <b>braucht keine Cookies</b> und ist deshalb schwer zu blockieren</td></tr></table><p><b>DSGVO:</b> Third-Party-Cookies brauchen eine <b>Einwilligung</b>. «Ablehnen» muss so einfach sein wie «Akzeptieren».</p>'},
+    {t:'Dark Patterns',
+     h:'<table><tr><th>Dark Pattern</th><th>Beispiel</th></tr><tr><td>Roach Motel</td><td>leicht rein, schwer raus (Abo kündigen)</td></tr><tr><td>Confirmshaming</td><td>Ablehnen-Button beschämt («Nein, ich will nicht sparen»)</td></tr><tr><td>Hidden Costs</td><td>Kosten erst am Ende</td></tr><tr><td>Sneak into Basket</td><td>Produkt heimlich im Warenkorb</td></tr><tr><td>Privacy Zuckering</td><td>Datenschutz-Einstellungen versteckt, man teilt mehr als gewollt</td></tr><tr><td>Disguised Ads</td><td>Werbung sieht aus wie Inhalt (z. B. falscher Download-Button)</td></tr><tr><td>Forced Continuity</td><td>Gratis-Test wird stillschweigend kostenpflichtig</td></tr><tr><td>Misdirection</td><td>Akzeptieren gross und grün, Ablehnen klein und grau</td></tr><tr><td>Urgency / Scarcity</td><td>falscher Countdown, «nur noch 2 Stück»</td></tr><tr><td>Trick Questions</td><td>doppelte Verneinung</td></tr><tr><td>Friend Spam</td><td>App schreibt das Adressbuch an</td></tr></table><p><b>Rechtlich:</b> DSGVO verbietet Dark Patterns beim Cookie-Consent, der EU-DSA verbietet sie für grosse Plattformen, in der Schweiz evtl. UWG.</p><p><b>Melden:</b> SECO (UWG, unlauterer Wettbewerb), EDÖB (Datenschutz), noyb (Cookie-Banner).</p>'}
+  ],
+  cards:[
+    ['Authentifizierung','Wer bist du? Identität nachweisen'],
+    ['Autorisierung','Was darfst du? Rechte vergeben, nach der Authentifizierung'],
+    ['Die 3 Faktoren','Wissen, Besitz, Biometrie'],
+    ['MFA','Mindestens 2 verschiedene Faktorkategorien'],
+    ['SIM-Swapping','Angreifer übernimmt die Handynummer und erhält die SMS-Codes'],
+    ['MFA-Fatigue','So viele Push-Anfragen, bis das Opfer genervt bestätigt'],
+    ['TOTP-App','App, die alle 30 Sekunden einen neuen Code erzeugt (Besitz)'],
+    ['Least Privilege','Nur die Rechte, die man für die Aufgabe braucht'],
+    ['Social Engineering','Menschen manipulieren statt Technik angreifen'],
+    ['OSINT','Recherche aus öffentlich zugänglichen Quellen (Social Media, Webseite)'],
+    ['Phishing','Gefälschte Mails oder Webseiten an viele'],
+    ['Spear Phishing','Gezieltes Phishing auf eine bestimmte Person'],
+    ['Vishing','Social Engineering per Telefon'],
+    ['Pretexting','Erfundene Situation oder Identität als Vorwand'],
+    ['Baiting','Köder, z. B. ein präparierter USB-Stick'],
+    ['Passphrase','Langes Passwort aus mehreren Wörtern, sicher und merkbar'],
+    ['Passwortmanager','Verschlüsselter Tresor, geschützt durch Master-Passwort und MFA'],
+    ['revDSG','Schweizer Datenschutzgesetz, gilt seit 1. September 2023'],
+    ['DSGVO','EU-Datenschutz-Grundverordnung'],
+    ['Marktortprinzip','DSGVO gilt auch für Schweizer Firmen, die Personen in der EU Waren oder Dienste anbieten oder sie beobachten'],
+    ['Besonders schützenswerte Personendaten','Gesundheit, Religion, Politik, Biometrie, Genetik, Intimsphäre, Ethnie, Strafverfolgung, Sozialhilfe'],
+    ['Meldepflicht DSGVO','Datenpanne spätestens nach 72 Stunden an die Aufsichtsbehörde'],
+    ['Meldepflicht revDSG','An den EDÖB so rasch als möglich, wenn ein hohes Risiko für Betroffene besteht'],
+    ['EDÖB','Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter'],
+    ['Auskunftsbegehren','Recht zu erfahren, welche Daten gespeichert sind: innert 30 Tagen, kostenlos'],
+    ['Vertraulichkeit (C)','Nur Befugte haben Zugriff'],
+    ['Integrität (I)','Daten sind korrekt und unverändert'],
+    ['Verfügbarkeit (A)','Daten und Systeme sind erreichbar'],
+    ['Datenschutz','Schützt Personen, rechtlich und ethisch (Gesetze)'],
+    ['Datensicherheit','Schützt Daten, technisch und organisatorisch'],
+    ['Datensparsamkeit','Nur so viele Daten erheben wie nötig'],
+    ['VPN','Verschlüsselter Tunnel, versteckt die IP vor ISP und Webserver; der Anbieter sieht den Verkehr'],
+    ['Tor','3 zufällige Knoten, jeder kennt nur Vorgänger und Nachfolger'],
+    ['Exit-Node','Letzter Tor-Knoten, sieht Klartext, wenn kein HTTPS verwendet wird'],
+    ['Copyleft (GPL)','Veränderter Code muss bei Weitergabe wieder unter GPL stehen'],
+    ['Permissive Lizenz (MIT, Apache)','Fast alles erlaubt, auch proprietär, nur Copyright-Hinweis behalten'],
+    ['LGPL','Bibliothek darf in proprietäre Software eingebunden werden'],
+    ['CC BY','Namensnennung'],
+    ['CC SA','Weitergabe unter gleicher Lizenz'],
+    ['CC NC','Nicht kommerziell'],
+    ['CC ND','Keine Bearbeitung'],
+    ['CC0','Gemeinfrei, keine Bedingungen'],
+    ['Third-Party-Cookie','Cookie einer fremden Domain, Tracking über viele Seiten'],
+    ['Tracking-Pixel','Unsichtbares 1×1-Bild, meldet z. B. das Öffnen einer E-Mail'],
+    ['Fingerprinting','Browser wird über seine Merkmale eindeutig erkannt, ohne Cookies'],
+    ['Roach Motel','Leicht rein, schwer raus'],
+    ['Confirmshaming','Ablehnen-Button beschämt'],
+    ['Forced Continuity','Gratis-Test wird stillschweigend kostenpflichtig'],
+    ['Misdirection','Gewünschte Option gross und bunt, Ablehnen klein und grau'],
+    ['Privacy Zuckering','Datenschutz-Einstellungen versteckt'],
+    ['Sneak into Basket','Produkt heimlich in den Warenkorb gelegt'],
+    ['Disguised Ads','Werbung sieht aus wie normaler Inhalt']
+  ]
+};
+// [Thema, Frage, Antworten (die erste ist richtig), Erklärung]
+const M2_Q = [
+  [0,'Du gibst beim Login dein Passwort ein. Was passiert dabei?',['Authentifizierung','Autorisierung','Verschlüsselung','Least Privilege'],'Du weist nach, wer du bist.'],
+  [0,'Nach dem Login kannst du Dateien lesen, aber nicht löschen. Wie heisst das?',['Autorisierung','Authentifizierung','MFA','Pretexting'],'Autorisierung legt fest, was du darfst.'],
+  [0,'Was kommt zuerst?',['Authentifizierung, dann Autorisierung','Autorisierung, dann Authentifizierung','Beides gleichzeitig','Es gibt keine feste Reihenfolge'],'Erst muss klar sein, wer du bist, dann was du darfst.'],
+  [0,'Ein Login verlangt Passwort und PIN. Ist das MFA?',['Nein, beides ist der Faktor Wissen','Ja, es sind zwei Faktoren','Ja, weil die PIN Zahlen hat','Nein, weil MFA immer Biometrie braucht'],'MFA braucht zwei verschiedene Kategorien.'],
+  [0,'Welche Kombination ist echte MFA?',['Passwort und Code aus der TOTP-App','Passwort und Sicherheitsfrage','PIN und Passwort','Zwei verschiedene Passwörter'],'Wissen + Besitz.'],
+  [0,'Welche Kombination ist echte MFA?',['YubiKey und Fingerabdruck','Passwort und PIN','Sicherheitsfrage und Passwort','PIN und Geburtsdatum'],'Besitz + Biometrie sind zwei Kategorien.'],
+  [0,'Zu welchem Faktor gehört ein YubiKey?',['Besitz','Wissen','Biometrie','Autorisierung'],''],
+  [0,'Ein Angreifer überredet den Handyanbieter, deine Nummer auf seine SIM zu übertragen. Welche MFA-Methode ist jetzt geknackt?',['SMS-Code','Hardware-Token','TOTP-App','Fingerabdruck'],'Das ist SIM-Swapping.'],
+  [0,'Mitten in der Nacht bekommst du 30 Push-Anfragen zum Bestätigen. Wie heisst dieser Angriff?',['MFA-Fatigue','SIM-Swapping','Baiting','Fingerprinting'],'Der Angreifer hofft, dass du genervt bestätigst.'],
+  [0,'Welche MFA-Methode gilt als die sicherste?',['Hardware-Token wie YubiKey','SMS-Code','Sicherheitsfrage','E-Mail-Link'],''],
+  [0,'Warum ist Biometrie als Faktor heikel?',['Fingerabdruck oder Gesicht kann man nicht ändern, wenn sie gestohlen werden','Sie ist sehr unsicher','Sie ist ein Wissensfaktor','Sie funktioniert nur mit SMS'],''],
+  [0,'Ein Praktikant in der Buchhaltung bekommt Admin-Rechte auf alle Server, «damit er nie fragen muss». Welches Prinzip wird verletzt?',['Least Privilege','Datensparsamkeit','Marktortprinzip','Copyleft'],'Er braucht nur die Rechte für seine Aufgabe.'],
+  [0,'Ein Gast soll im Wiki nur Artikel ansehen können. Welche Rolle passt?',['Gast: nur lesen','Benutzer: lesen und schreiben','Admin: alles','Keine Rolle nötig'],''],
+  [1,'Eine Mail «Ihr Konto wird in 24 h gesperrt, klicken Sie hier» geht an Tausende Kunden. Was ist das?',['Phishing','Spear Phishing','Vishing','Baiting'],'Massenversand mit gefälschtem Link.'],
+  [1,'Eine Mail spricht die Finanzchefin mit Namen an, erwähnt ihr letztes Projekt und bittet um eine Zahlung. Was ist das?',['Spear Phishing','Phishing','Baiting','Vishing'],'Gezielt auf eine Person, mit persönlichen Infos.'],
+  [1,'Ein Anrufer gibt sich als Bank aus und fragt nach deinem Code. Was ist das?',['Vishing','Baiting','Pretexting per Mail','Fingerprinting'],'Voice Phishing = per Telefon.'],
+  [1,'Auf dem Firmenparkplatz liegt ein USB-Stick mit der Aufschrift «Löhne 2026». Welche Methode?',['Baiting','Phishing','Vishing','MFA-Fatigue'],'Ein Köder, der Neugier weckt.'],
+  [1,'Jemand im Overall sagt am Empfang: «Ich bin vom Druckerservice und muss in den Serverraum.» Was ist das?',['Pretexting','Baiting','Phishing','Spear Phishing'],'Eine erfundene Identität als Vorwand.'],
+  [1,'Was ist meist der erste Schritt eines Social-Engineering-Angriffs?',['Das Ziel recherchieren (OSINT)','Spuren verwischen','Passwort knacken','Druck aufbauen'],''],
+  [1,'Was bedeutet OSINT?',['Informationen aus öffentlichen Quellen sammeln','Ein Virenscanner','Eine Verschlüsselung','Eine Lizenz'],'Open Source Intelligence, z. B. LinkedIn oder Firmenwebseite.'],
+  [1,'Dein «Chef» schreibt per WhatsApp von einer unbekannten Nummer, du sollst sofort Gutscheine kaufen. Was tust du?',['Den Chef über seine bekannte Nummer zurückrufen','Sofort kaufen, er ist ja der Chef','Die Nummer in der Nachricht anrufen','Die Gutscheincodes schicken, aber nur einen Teil'],'Identität immer über einen bekannten Kanal prüfen.'],
+  [1,'Welches Merkmal ist typisch für Social Engineering?',['Zeitdruck und Dringlichkeit','Lange Wartezeiten','Offizielle Briefpost','Fehlende Kontaktdaten'],''],
+  [1,'Welches Passwort ist am sichersten?',['Kiwi-Balkon-Torte-7-Mond','P@ss1!','Lena2008!','12345678Ab'],'Die Länge erhöht die Anzahl Kombinationen am stärksten.'],
+  [1,'Warum ist eine lange Passphrase sicherer als ein kurzes komplexes Passwort?',['Die Länge erhöht die Anzahl Kombinationen viel stärker','Weil sie Sonderzeichen hat','Weil sie verschlüsselt ist','Sie ist nicht sicherer'],''],
+  [1,'Lena nutzt überall dasselbe starke Passwort. Ein Shop wird gehackt. Was ist das Problem?',['Mit dem Passwort kommen Angreifer auch in ihre anderen Konten','Kein Problem, das Passwort ist stark','Nur der Shop ist betroffen','Ihr Passwort wird automatisch geändert'],'Passwörter müssen einzigartig sein.'],
+  [1,'Was schützt einen Passwortmanager?',['Ein Master-Passwort und MFA','Gar nichts, er ist öffentlich','Nur der Benutzername','Eine Creative-Commons-Lizenz'],''],
+  [1,'Welches ist ein Passwortmanager?',['Bitwarden','Tor','uBlock Origin','DuckDuckGo'],'Weitere: KeePassXC, 1Password.'],
+  [2,'Seit wann gilt das revidierte Schweizer Datenschutzgesetz (revDSG)?',['1. September 2023','25. Mai 2018','1. Januar 2020','1. Januar 2025'],'Der 25. Mai 2018 ist der Start der DSGVO.'],
+  [2,'Ein Zürcher Onlineshop verkauft auch an Kunden in Deutschland. Gilt die DSGVO?',['Ja, wegen des Marktortprinzips','Nein, die Schweiz ist nicht in der EU','Nur wenn der Shop eine EU-Filiale hat','Nur für Firmen mit über 250 Mitarbeitenden'],''],
+  [2,'Eine Schweizer App analysiert das Verhalten von Nutzern in Frankreich. Welches Recht gilt dafür zusätzlich?',['DSGVO','Nur das revDSG','Das UWG','Keines'],'Beobachten von Personen in der EU → Marktortprinzip.'],
+  [2,'Welche Daten sind besonders schützenswert?',['Ein Arztbericht','Die Wohnadresse','Die E-Mail-Adresse','Das Geburtsdatum'],'Gesundheitsdaten.'],
+  [2,'Welche Daten sind besonders schützenswert?',['Die Mitgliedschaft in einer politischen Partei','Die Telefonnummer','Der Benutzername','Die Schuhgrösse'],''],
+  [2,'Welche Daten sind NICHT besonders schützenswert?',['Name und Adresse','Religion','Sozialhilfe','Fingerabdruck'],'Name und Adresse sind normale Personendaten.'],
+  [2,'Eine Firma in der EU hat eine Datenpanne. Bis wann muss sie die Aufsichtsbehörde informieren?',['Spätestens nach 72 Stunden','Innert 30 Tagen','Innert einem Jahr','Gar nicht'],''],
+  [2,'Eine Schweizer Firma verliert Kundendaten mit hohem Risiko für die Betroffenen. Wen muss sie informieren?',['Den EDÖB, so rasch als möglich','Das SECO innert 30 Tagen','Niemanden','Nur die Polizei'],''],
+  [2,'Du willst wissen, welche Daten eine Firma über dich hat. Was gilt?',['Antwort innert 30 Tagen, kostenlos','Antwort innert 72 Stunden, kostenpflichtig','Die Firma muss nicht antworten','Nur mit Anwalt möglich'],'Das ist das Auskunftsbegehren.'],
+  [2,'Wer ist in der Schweiz die Aufsichtsbehörde für Datenschutz?',['EDÖB','SECO','noyb','EU-Kommission'],''],
+  [3,'Ein Mitarbeiter liest ohne Berechtigung die Lohnliste. Welches Schutzziel ist verletzt?',['Vertraulichkeit','Integrität','Verfügbarkeit','Keines'],'Unbefugtes Lesen.'],
+  [3,'Ein Hacker ändert in einem Onlineshop alle Preise auf 1 Franken. Welches Schutzziel?',['Integrität','Vertraulichkeit','Verfügbarkeit','Autorisierung'],'Daten wurden verändert.'],
+  [3,'Ein DDoS-Angriff legt die Webseite einer Bank lahm. Welches Schutzziel?',['Verfügbarkeit','Integrität','Vertraulichkeit','Authentifizierung'],''],
+  [3,'Ransomware verschlüsselt alle Dateien, niemand kann mehr arbeiten. Welches Schutzziel ist vor allem verletzt?',['Verfügbarkeit','Integrität','Vertraulichkeit','Datensparsamkeit'],'Die Daten sind nicht mehr erreichbar.'],
+  [3,'Ein Schüler ändert im Schulsystem seine Note von 3.5 auf 5.5. Welches Schutzziel?',['Integrität','Verfügbarkeit','Vertraulichkeit','Least Privilege'],''],
+  [3,'Im Zug liest jemand über deine Schulter Kundendaten auf deinem Laptop. Welches Schutzziel?',['Vertraulichkeit','Integrität','Verfügbarkeit','Keines'],''],
+  [3,'Der Server fällt wegen eines Stromausfalls aus, und es gibt keinen Ersatz. Welches Schutzziel?',['Verfügbarkeit','Vertraulichkeit','Integrität','Autorisierung'],''],
+  [3,'Wofür steht das I in der CIA-Triade?',['Integrity / Integrität','Identity / Identität','Information','Internet'],''],
+  [4,'Was schützt der Datenschutz in erster Linie?',['Personen','Server','Daten vor Stromausfall','Software-Lizenzen'],''],
+  [4,'Eine Firma gibt Bewerberdaten ohne Einwilligung an einen Headhunter weiter. Was ist betroffen?',['Datenschutz','Datensicherheit','Verfügbarkeit','Urheberrecht'],'Es geht darum, ob man das darf.'],
+  [4,'Das Admin-Passwort klebt auf einem Post-it am Bildschirm. Was ist betroffen?',['Datensicherheit','Datenschutz','Urheberrecht','Marktortprinzip'],'Ein technisch-organisatorisches Problem.'],
+  [4,'Ein Anmeldeformular für einen Newsletter verlangt das Geburtsdatum, obwohl es nicht gebraucht wird. Was ist verletzt?',['Datenschutz (Datensparsamkeit)','Datensicherheit','Verfügbarkeit','Least Privilege'],''],
+  [4,'Eine Firma macht nie ein Backup. Was ist betroffen?',['Datensicherheit','Datenschutz','Urheberrecht','Autorisierung'],''],
+  [4,'Ein unverschlüsselter USB-Stick mit Patientendaten geht verloren. Was ist betroffen?',['Datenschutz und Datensicherheit','Nur Datenschutz','Nur Datensicherheit','Keines von beiden'],'Fehlende Verschlüsselung = Sicherheit, Patientendaten von Personen = Schutz.'],
+  [4,'Welche Aussage stimmt?',['Datensicherheit ist Voraussetzung für Datenschutz, aber kein Ersatz','Datensicherheit ersetzt den Datenschutz','Datenschutz ist rein technisch','Beides ist dasselbe'],''],
+  [4,'Welche Massnahme gehört zur Datensicherheit?',['Firewall und Backup','Einwilligung einholen','Auskunftsbegehren beantworten','Datenschutzerklärung schreiben'],''],
+  [5,'Wer sieht bei einem VPN deinen Verkehr?',['Der VPN-Anbieter','Niemand','Nur dein ISP','Nur der Webserver'],'Man verschiebt das Vertrauen vom ISP zum VPN-Anbieter.'],
+  [5,'Vor wem versteckt ein VPN deine IP-Adresse?',['Vor dem ISP und dem Webserver','Vor dem VPN-Anbieter','Vor niemandem','Nur vor dem Router'],''],
+  [5,'Wie viele Knoten nutzt Tor standardmässig?',['3: Entry, Middle, Exit','1','2','10'],''],
+  [5,'Welcher Tor-Knoten kann ohne HTTPS den Inhalt im Klartext sehen?',['Exit-Node','Entry-Node','Middle-Node','Keiner'],''],
+  [5,'Du nutzt Tor, loggst dich aber mit deinem Instagram-Konto ein. Was passiert?',['Du bist für Instagram nicht mehr anonym','Tor macht dich trotzdem anonym','Instagram sieht nur die Exit-IP und weiss nicht, wer du bist','Der Login ist mit Tor unmöglich'],'Eigenes Verhalten hebt die Anonymität auf.'],
+  [5,'Was ist eine Grenze von Tor?',['Langsam und nur TCP','Der VPN-Anbieter sieht alles','Es versteckt keine IP','Es braucht einen Passwortmanager'],''],
+  [5,'Welches Tool blockiert Tracker im Browser?',['uBlock Origin','Bitwarden','KeePassXC','YubiKey'],'Auch Privacy Badger.'],
+  [5,'Welche Suchmaschine speichert keine persönlichen Profile?',['DuckDuckGo','Google','Bing mit Konto','Yahoo mit Login'],'Auch Startpage.'],
+  [5,'Welche Spur hinterlässt du auch mit VPN noch?',['Den Browser-Fingerprint','Deine echte IP beim Webserver','Deine DNS-Anfragen beim ISP','Keine'],''],
+  [6,'Du schreibst ein Gedicht und lädst es hoch, ohne es anzumelden. Ist es geschützt?',['Ja, Urheberrecht entsteht automatisch','Nein, nur mit ©-Zeichen','Nein, nur nach Anmeldung beim Amt','Nur wenn es verkauft wird'],''],
+  [6,'Eine Firma will eine Bibliothek in ihre geschlossene Software einbauen und den eigenen Code nicht offenlegen. Welche Lizenz der Bibliothek passt?',['MIT','GPL','CC BY-SA','CC BY-ND'],'Permissiv: nur Copyright-Hinweis behalten.'],
+  [6,'Du veränderst ein GPL-Programm und verkaufst es weiter. Was musst du tun?',['Den veränderten Code wieder unter GPL veröffentlichen','Nichts, du darfst ihn geheim halten','Die Lizenz auf MIT ändern','Den Code löschen'],'Copyleft.'],
+  [6,'Welche Lizenz ist Copyleft?',['GPL','MIT','Apache','CC0'],''],
+  [6,'Eine proprietäre App soll eine Bibliothek einbinden, die Lizenz verlangt aber Offenlegung bei Änderungen der Bibliothek selbst. Welche Lizenz erlaubt das Einbinden?',['LGPL','GPL','CC BY-NC','Proprietär'],'LGPL ist für Bibliotheken gemacht.'],
+  [6,'Ein Foto steht unter CC BY-NC. Darfst du es für Werbung deiner Firma verwenden?',['Nein, NC heisst nicht kommerziell','Ja, mit Namensnennung','Ja, ohne Bedingungen','Nur wenn du es veränderst'],''],
+  [6,'Ein Bild steht unter CC BY-ND. Darfst du es zuschneiden und einen Text daraufsetzen?',['Nein, ND heisst keine Bearbeitung','Ja, mit Namensnennung','Ja, wenn du es nicht verkaufst','Ja, ND bedeutet nur Namensnennung'],''],
+  [6,'Ein Bild steht unter CC0. Was gilt?',['Gemeinfrei, du darfst es ohne Bedingungen nutzen','Nur mit Namensnennung','Nur nicht kommerziell','Keine Bearbeitung'],''],
+  [6,'Du bearbeitest ein Bild unter CC BY-SA. Unter welcher Lizenz musst du deine Version teilen?',['CC BY-SA','CC0','Beliebig','CC BY-NC'],'SA = Weitergabe unter gleicher Lizenz.'],
+  [6,'Was heisst proprietäre Software?',['Der Quellcode ist geschlossen','Der Quellcode ist offen','Sie ist immer gratis','Sie steht unter GPL'],''],
+  [7,'Welches Cookie ist für Tracking über viele Webseiten am gefährlichsten?',['Third-Party-Cookie','Session-Cookie','Login-Cookie der eigenen Seite','Warenkorb-Cookie'],''],
+  [7,'Ein Cookie hält dich während des Besuchs eingeloggt und wird beim Schliessen gelöscht. Welches?',['Session-Cookie','Persistentes Cookie','Third-Party-Cookie','Tracking-Pixel'],''],
+  [7,'Ein Newsletter weiss, dass du ihn geöffnet hast, obwohl du nichts angeklickt hast. Wie?',['Tracking-Pixel','Session-Cookie','VPN','Fingerprinting über Tor'],'Ein unsichtbares 1×1-Bild wird beim Öffnen geladen.'],
+  [7,'Du löschst alle Cookies, wirst aber trotzdem wiedererkannt. Welche Technik steckt dahinter?',['Fingerprinting','Session-Cookie','Tracking-Pixel in Mails','CC-Lizenz'],'Braucht keine Cookies.'],
+  [7,'Warum ist Fingerprinting schwer zu blockieren?',['Es braucht keine Cookies, sondern nutzt Browser-Merkmale','Weil es verschlüsselt ist','Weil es nur auf dem Handy läuft','Es ist leicht zu blockieren'],''],
+  [7,'Welche Merkmale nutzt Fingerprinting?',['Auflösung, Zeitzone, Schriften, Canvas','Passwort und PIN','Nur die IP-Adresse','Nur Cookies'],''],
+  [7,'Ein Cookie-Banner hat nur «Akzeptieren», «Ablehnen» ist drei Klicks tiefer versteckt. Ist das DSGVO-konform?',['Nein, Ablehnen muss so einfach sein wie Akzeptieren','Ja, Ablehnen ist ja möglich','Ja, wenn die Seite aus der Schweiz ist','Nur bei Session-Cookies ein Problem'],''],
+  [7,'Du bist bei Google eingeloggt und besuchst andere Seiten mit Google-Diensten. Was passiert?',['Login-Tracking: Google erkennt dich über die Seiten hinweg','Nichts, Google sieht nur google.com','Du bist automatisch anonym','Dein VPN schaltet sich ein'],''],
+  [8,'Ein Abo kann man mit einem Klick abschliessen, zum Kündigen muss man einen Brief schicken. Welches Dark Pattern?',['Roach Motel','Confirmshaming','Hidden Costs','Friend Spam'],''],
+  [8,'Der Ablehnen-Button heisst «Nein danke, ich zahle gern mehr». Welches Dark Pattern?',['Confirmshaming','Misdirection','Disguised Ads','Roach Motel'],''],
+  [8,'Erst im letzten Schritt kommen 15 Franken «Servicegebühr» dazu. Welches Dark Pattern?',['Hidden Costs','Sneak into Basket','Forced Continuity','Trick Questions'],''],
+  [8,'Im Warenkorb liegt plötzlich eine Reiseversicherung, die du nicht gewählt hast. Welches Dark Pattern?',['Sneak into Basket','Hidden Costs','Roach Motel','Urgency'],''],
+  [8,'Der 30-Tage-Gratistest wird ohne Warnung zu einem bezahlten Jahresabo. Welches Dark Pattern?',['Forced Continuity','Roach Motel','Confirmshaming','Disguised Ads'],''],
+  [8,'«Alle akzeptieren» ist gross und grün, «Ablehnen» klein und grau. Welches Dark Pattern?',['Misdirection','Confirmshaming','Trick Questions','Privacy Zuckering'],''],
+  [8,'Auf einer Download-Seite gibt es drei grosse «Download»-Knöpfe, die Werbung sind. Welches Dark Pattern?',['Disguised Ads','Sneak into Basket','Misdirection','Friend Spam'],''],
+  [8,'«Nur noch 2 Zimmer verfügbar! Angebot endet in 04:59» – und der Timer startet bei jedem Laden neu. Welches Dark Pattern?',['Urgency / Scarcity','Hidden Costs','Trick Questions','Roach Motel'],''],
+  [8,'«Kreuzen Sie nicht an, wenn Sie keine Werbung nicht erhalten möchten.» Welches Dark Pattern?',['Trick Questions','Confirmshaming','Misdirection','Disguised Ads'],'Doppelte Verneinung.'],
+  [8,'Eine App lädt automatisch alle Kontakte aus deinem Adressbuch ein. Welches Dark Pattern?',['Friend Spam','Privacy Zuckering','Roach Motel','Sneak into Basket'],''],
+  [8,'Die Einstellung «Profil öffentlich» ist tief in Untermenüs versteckt und standardmässig an. Welches Dark Pattern?',['Privacy Zuckering','Forced Continuity','Hidden Costs','Urgency'],''],
+  [8,'Wo meldest du in der Schweiz einen irreführenden Onlineshop (unlauterer Wettbewerb)?',['SECO','EDÖB','noyb','Swisscom'],'SECO ist für das UWG zuständig.'],
+  [8,'Wo meldest du in der Schweiz ein Datenschutzproblem?',['EDÖB','SECO','noyb','Polizei'],''],
+  [8,'Welche Organisation geht gegen illegale Cookie-Banner vor?',['noyb','SECO','EDÖB','UWG'],''],
+  [8,'Welches Gesetz verbietet Dark Patterns für grosse Plattformen in der EU?',['Der Digital Services Act (DSA)','Das revDSG','Die GPL','Das UWG'],'']
+];
+const M2_QUIZ = M2_Q.map(r => ({q:r[1], a:r[2], x:r[3]}));
+function bankM2(){
+  const B = [];
+  M2_Q.forEach((r,i) => B.push({topic:M2.goals[r[0]].t, key:'q'+i, make:() => mcQ({q:r[1], a:r[2], x:r[3]})}));
+  addCardQs(B, M2.cards, 'Begriffe');
+  return {topics:M2.goals.map(g => g.t).concat(['Begriffe']), bank:B};
+}
+function viewM2Overview(v){
+  const g = store.get('m2.goals',{}), date = store.get('m2.date',''), n = M2.goals.filter((_,i) => g[i]).length, d = examDays({id:'m2'}), best = store.get('m2.examBest', null);
+  const big = d===null ? '' : d>0 ? `<div class="big">${d}</div><div><h3 style="margin:0">Tag${d===1?'':'e'} bis zur Prüfung</h3><p class="muted" style="margin:var(--s1) 0 0">${pDate(date).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>`
+    : d===0 ? '<div class="big">0</div><h3>Heute ist die Prüfung. Viel Erfolg!</h3>' : '<div class="big">–</div><h3>Die Prüfung ist vorbei</h3>';
+  v.innerHTML = `<div class="card countdown">${big || '<div><h3 style="margin:0">Wann ist die Prüfung?</h3><p class="muted" style="margin:var(--s1) 0 0">Trag das Datum ein, dann siehst du hier einen Countdown.</p></div>'}
+      <div class="row" style="margin-left:auto"><label class="muted" for="m2date">Prüfungsdatum</label><input type="date" id="m2date" value="${esc(date)}"></div></div>
+    <div class="card"><h3>So lernst du für die Prüfung</h3><p class="muted">45 Minuten, Multiple Choice, ohne Hilfsmittel. Etwa die Hälfte sind Szenarien («Welches Ziel ist verletzt?»), darum mit Beispielen lernen, nicht nur Begriffe.</p><ol>
+      <li><b>Theorie</b>: 9 Themen mit Tabellen und Merksätzen.</li><li><b>Karteikarten</b>: alle Begriffe.</li><li><b>Übungen</b>: Quiz mit ${M2_QUIZ.length} Fragen, Erklärung nach jeder Antwort.</li><li><b>Prüfungsmodus</b>: 30 zufällige Fragen in 45 Minuten, am Schluss siehst du, in welchen Themen du Fehler gemacht hast.</li></ol>
+      <p class="muted" style="font-size:var(--t-xs)">Nicht Prüfungsstoff: Verschlüsselung, Git und Markdown.${best!==null ? ` Bestes Resultat im Prüfungsmodus: ${best} / 30.` : ''}</p>
+      <div class="row"><button class="btn" data-go="exam">Prüfungsmodus</button><button class="btn ghost" data-go="theory">Theorie</button><button class="btn ghost" data-go="ex">Übungen</button><button class="btn ghost" data-go="cards">Karteikarten</button></div></div>
+    <div class="card"><h3>Themen: Was kann ich schon?</h3><p class="muted">${n} von ${M2.goals.length} abgehakt.</p>
+      <div class="progress" style="margin-bottom:var(--s2)"><i style="width:${Math.round(n/M2.goals.length*100)}%"></i></div>
+      ${M2.goals.map((x,i) => `<label class="goal"><input type="checkbox" data-g="${i}" ${g[i]?'checked':''}><span><b>${i+1}.</b> ${esc(x.t)}</span></label>`).join('')}</div>`;
+  v.querySelectorAll('[data-g]').forEach(c => c.onchange = () => { const gg = store.get('m2.goals',{}); gg[c.dataset.g] = c.checked; store.set('m2.goals',gg); viewM2Overview(v); renderSide(); });
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); });
+  $('#m2date').onchange = ev => { store.set('m2.date', ev.target.value); viewM2Overview(v); renderSide(); };
+}
+function viewM2Ex(v){
+  const best = store.get(qk('quizBest'),null), wrong = store.get(qk('quizWrong'),[]);
+  v.innerHTML = `<div class="card quizhero"><div><h3>Quiz</h3><p class="muted" style="margin:0">10 zufällige Fragen aus ${M2_QUIZ.length}, mit Erklärung nach jeder Antwort${best!==null ? ` · Bestes Ergebnis: ${best} / 10` : ''}.</p></div>
+      <div class="row"><button class="btn" id="m2Q">Quiz starten</button>${wrong.length ? `<button class="btn ghost" id="m2W">Fehler üben (${wrong.length})</button>` : ''}</div></div>
+    <div class="card quizhero"><div><h3>Prüfungsmodus</h3><p class="muted" style="margin:0">30 zufällige Fragen, 45 Minuten, Auswertung nach Themen.</p></div>
+      <div class="row"><button class="btn" id="m2X">Zum Prüfungsmodus</button></div></div>`;
+  $('#m2Q').onclick = () => startQuiz(false);
+  if($('#m2W')) $('#m2W').onclick = () => startQuiz(true);
+  $('#m2X').onclick = () => { tab = 'exam'; store.set('tab',tab); render(); window.scrollTo(0,0); };
+}
+// Prüfungsmodus: 30 Fragen, 45 Minuten, alles auf einer Seite
+let M2X = null;
+const M2X_N = 30, M2X_MIN = 45;
+function m2xNote(p){ return Math.round((1 + 5*p/M2X_N)*10)/10; }
+function viewM2Exam(v){
+  clearInterval(viewM2Exam.t);
+  if(!M2X){
+    const best = store.get('m2.examBest', null);
+    v.innerHTML = `<div class="card"><h3>Prüfungsmodus</h3><p>${M2X_N} zufällige Fragen aus ${M2_Q.length}, Zeit: ${M2X_MIN} Minuten, keine Hilfsmittel, wie an der echten Prüfung. Die Erklärungen siehst du erst am Schluss.</p>
+      <p class="muted">Läuft die Zeit ab, wird automatisch abgegeben.${best!==null ? ` Bestes Resultat bisher: ${best} / ${M2X_N}.` : ''}</p>
+      <div class="row"><button class="btn" id="m2xGo">Prüfung starten</button></div></div>`;
+    $('#m2xGo').onclick = () => {
+      M2X = {qs:shuffle(M2_Q.map((r,i) => i)).slice(0, M2X_N).map(i => ({i, opts:shuffle([0,1,2,3])})), pick:{}, end:Date.now() + M2X_MIN*60000, done:false};
+      viewM2Exam(v); window.scrollTo(0,0);
+    };
+    return;
+  }
+  if(M2X.done) return m2xResult(v);
+  v.innerHTML = `<div class="card m2xbar"><b id="m2xTime"></b><span class="muted" id="m2xCnt"></span><button class="btn" id="m2xEnd">Abgeben</button></div>`
+    + M2X.qs.map((q,n) => { const r = M2_Q[q.i];
+      return `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">Frage ${n+1} von ${M2X_N}</p><h3 style="margin-top:0">${esc(r[1])}</h3>`
+        + q.opts.map(o => `<label class="goal"><input type="radio" name="m2x${n}" data-n="${n}" value="${o}" ${M2X.pick[n]===o?'checked':''}><span>${esc(r[2][o])}</span></label>`).join('') + '</div>'; }).join('')
+    + `<div class="row"><button class="btn" id="m2xEnd2">Abgeben</button></div>`;
+  const tick = () => {
+    const ms = M2X.end - Date.now();
+    if(ms <= 0){ M2X.done = true; return viewM2Exam(v); }
+    const s = Math.ceil(ms/1000);
+    $('#m2xTime').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+    $('#m2xCnt').textContent = Object.keys(M2X.pick).length + ' / ' + M2X_N + ' beantwortet';
+  };
+  v.querySelectorAll('[data-n]').forEach(r => r.onchange = () => { M2X.pick[r.dataset.n] = +r.value; tick(); });
+  const end = () => { const open = M2X_N - Object.keys(M2X.pick).length; if(open && !confirm(open + ' Fragen sind noch offen. Trotzdem abgeben?')) return; M2X.done = true; viewM2Exam(v); window.scrollTo(0,0); };
+  $('#m2xEnd').onclick = end; $('#m2xEnd2').onclick = end;
+  tick(); viewM2Exam.t = setInterval(() => { if(!document.getElementById('m2xTime')) return clearInterval(viewM2Exam.t); tick(); }, 1000);
+}
+function m2xResult(v){
+  const wrong = M2X.qs.map((q,n) => ({q, n, r:M2_Q[q.i]})).filter(x => M2X.pick[x.n] !== 0);
+  const pts = M2X_N - wrong.length;
+  if(!M2X.saved){ M2X.saved = true; const b = store.get('m2.examBest', null); if(b===null || pts > b) store.set('m2.examBest', pts); }
+  const byT = {}; wrong.forEach(x => { byT[x.r[0]] = (byT[x.r[0]] || 0) + 1; });
+  const tot = {}; M2X.qs.forEach(q => { const t = M2_Q[q.i][0]; tot[t] = (tot[t] || 0) + 1; });
+  const ts = Object.keys(byT).sort((a,b) => byT[b]-byT[a]);
+  v.innerHTML = `<div class="card countdown"><div class="big">${pts}</div><div><h3 style="margin:0">von ${M2X_N} Punkten · Note ${m2xNote(pts).toFixed(1)}</h3><p class="muted" style="margin:var(--s1) 0 0">Note nach der Formel 1 + 5 × Punkte / ${M2X_N}. Deine Lehrperson kann eine andere Skala verwenden.</p></div></div>
+    <div class="card"><h3>Themen mit Fehlern</h3>${ts.length ? '<ul>' + ts.map(t => `<li><b>${esc(M2.goals[t].t)}</b>: ${byT[t]} von ${tot[t]} falsch</li>`).join('') + '</ul><p class="muted">Lies diese Themen in der Theorie nochmals durch.</p>' : '<p>Keine Fehler. Stark!</p>'}
+      <div class="row"><button class="btn" id="m2xNew">Neue Prüfung</button><button class="btn ghost" id="m2xTh">Zur Theorie</button></div></div>`
+    + (wrong.length ? '<div class="sectiontitle">Deine Fehler</div>' + wrong.map(x => `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">${esc(M2.goals[x.r[0]].t)}</p><h3 style="margin-top:0">${esc(x.r[1])}</h3>
+        <p>${M2X.pick[x.n]===undefined ? 'Nicht beantwortet.' : 'Deine Antwort: ' + esc(x.r[2][M2X.pick[x.n]])}</p><p><b>Richtig: ${esc(x.r[2][0])}</b>${x.r[3] ? ' ' + esc(x.r[3]) : ''}</p></div>`).join('') : '');
+  $('#m2xNew').onclick = () => { M2X = null; viewM2Exam(v); window.scrollTo(0,0); };
+  $('#m2xTh').onclick = () => { tab = 'theory'; store.set('tab',tab); render(); window.scrollTo(0,0); };
+}
+const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBN, bg:bankBG};
 
 // Themen werden reihum gemischt, damit jedes gewählte Thema vorkommt
 function buildPTest(sid, n, topics){
@@ -3423,7 +3693,7 @@ function bankBN(){
   addCardQs(B, BN.cards, CH_T.b);
   return {topics:Object.values(CH_T), bank:B};
 }
-function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
+function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : s.id==='m2' ? 'm2.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
 const goLab = sec => { LAB.sec = sec; tab = 'lab'; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); };
 const BN_EXAM = '2026-11-09';   // laut Teams, kann im Feld geändert werden
 function viewBNOverview(v){
@@ -4087,12 +4357,13 @@ function render(){
   if(!SUBJECTS.some(x => x.id===cur)) cur = 'bw';
   if(tab==='lab' && cur!=='bn') tab = 'overview';
   if((tab==='kn' || tab==='gs') && cur!=='m3') tab = 'overview';
+  if(tab==='exam' && cur!=='m2') tab = 'overview';
   renderSide();
   const s = SUBJECTS.find(x => x.id===cur);
   const rs = document.documentElement.style; rs.setProperty('--c', s.color); rs.setProperty('--g1', s.g1); rs.setProperty('--g2', s.g2);
-  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : 'Noch keine Unterlagen eingebaut';
+  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
   const kick = s.kick || ['BIN26a','BMZ'].concat(s.teacher ? [s.teacher] : []).join(' · '), R = 34, C = 2*Math.PI*R;
-  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['lab','Labor']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
+  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['lab','Labor']] : []),...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
   $('#main').innerHTML = `
     <header class="hero"><span class="hwm">${iconSvg(s.id)}</span><span class="hicon">${iconSvg(s.id)}</span>
       <div class="htxt"><p class="hkick">${esc(kick)}</p><h2>${esc(s.label)}</h2><p class="hsub">${esc(chapter)}</p></div>
@@ -4101,7 +4372,7 @@ function render(){
     <div id="view"></div>`;
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
   const v = $('#view'), rk = cur+'|'+tab+'|'+exOpen; if(rk!==renderKey){ v.classList.add('enter'); renderKey = rk; }
-  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, kn:viewM3Kn, gs:viewM319Ex, test:viewPTest, cards:viewCards, notes:viewNotes})[tab](v, s);
+  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes})[tab](v, s);
   // Breite Tabellen scrollen in ihrem Kasten statt die ganze Seite zu verbreitern
   if(tab==='theory' || tab==='kn') v.querySelectorAll('table').forEach(t => { if(!t.closest('.tablewrap')){ const w = document.createElement('div'); w.className = 'tablewrap'; t.replaceWith(w); w.appendChild(t); } });
 }
@@ -7282,6 +7553,7 @@ function viewOverview(v, s){
   if(s.id==='m3') return viewM3Overview(v);
   if(s.id==='bg') return viewBGOverview(v);
   if(s.id==='bw') return viewK2Overview(v);
+  if(s.id==='m2') return viewM2Overview(v);
   if(s.id!=='bw'){
     v.innerHTML = `<div class="card"><h3>Noch keine Unterlagen</h3>
       <p class="muted">Für dieses Fach sind noch keine Materialien eingebaut. Du kannst schon jetzt eigene Karteikarten und Notizen anlegen.
@@ -7308,6 +7580,7 @@ function viewTheory(v, s){
   if(s.id==='bn'){ v.innerHTML = chTheory().map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join(''); v.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => goLab(b.dataset.lab)); return; }
   if(s.id==='m3') return viewM3Theory(v);
   if(s.id==='bg'){ v.innerHTML = BG.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join(''); return; }
+  if(s.id==='m2'){ v.innerHTML = M2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3>${g.h}</div>`).join(''); return; }
   if(s.id==='bz'){ v.innerHTML = fzTheory(); fzBindSay(v); fzBindTheory(v); return; }
   if(s.id!=='bw'){ v.innerHTML = `<div class="card empty">Noch keine Theorie für dieses Fach. Nutze vorerst die Notizen.</div>`; return; }
   v.innerHTML = K2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join('')
@@ -7323,7 +7596,7 @@ function viewNotes(v, s){
 /* ---------- Karteikarten ---------- */
 function viewCards(v, s){
   const own = store.get('cards.'+s.id,[]);
-  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : [];
+  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : s.id==='m2' ? M2.cards : [];
   const all = base.concat(own);
   const known = store.get('known.'+s.id,{});
   let queue = all.map((c,i) => i).filter(i => !known[all[i][0]]);
@@ -7357,6 +7630,7 @@ function viewCards(v, s){
 /* ---------- Übungen ---------- */
 function viewExercises(v, s){
   if(s.id==='bg') return exOpen==='quiz' ? viewQuiz(v) : viewBGEx(v);
+  if(s.id==='m2') return exOpen==='quiz' ? viewQuiz(v) : viewM2Ex(v);
   const EXERCISES = exList();
   if(s.id!=='bw' && s.id!=='bz' && s.id!=='bn' && s.id!=='m3'){ v.innerHTML = `<div class="card empty">Noch keine Übungen für dieses Fach. Lade die Unterlagen hoch, dann können sie ergänzt werden.</div>`; return; }
   if(exOpen==='quiz') return viewQuiz(v);
@@ -7904,7 +8178,7 @@ async function cloudLogout(wipe){
 function cloudApplied(keys){
   if(!keys.length) return;
   const ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main');
-  const busy = typing || exOpen!==null || (PT[cur] && PT[cur].phase==='run') || (cur==='bn' && tab==='lab' && MD.r) || (cur==='friends' && DU.play && !DU.play.done) || (cur==='m3' && tab==='gs' && M319GS && !M319GS.done);
+  const busy = typing || exOpen!==null || (PT[cur] && PT[cur].phase==='run') || (cur==='bn' && tab==='lab' && MD.r) || (cur==='friends' && DU.play && !DU.play.done) || (cur==='m3' && tab==='gs' && M319GS && !M319GS.done) || (cur==='m2' && tab==='exam' && M2X && !M2X.done);
   if(!busy){ render(); return; }
   renderSide();
   let t = $('#cltoast'); if(!t){ t = document.createElement('div'); t.id = 'cltoast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
