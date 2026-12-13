@@ -450,6 +450,20 @@ svg circle.cp,svg circle.cn{stroke:rgba(0,0,0,.28);stroke-width:.6}
 /* ---------- Dialog «Konto und Sync», Hinweis ---------- */
 .dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:var(--s4);border:none;border-radius:14px;background:var(--raised);color:var(--ink);box-shadow:var(--shadow-overlay);font:var(--t-s)/1.5 var(--f-ui)}
 .dlg::backdrop{background:var(--scrim)}
+.dlg.psedlg{width:min(1000px,calc(100vw - 16px));padding:var(--s3)}
+.psewrap{overflow-x:auto;padding-bottom:var(--s1)}
+.psegrid{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));grid-template-rows:repeat(7,auto) 10px auto auto;gap:3px;min-width:740px}
+.pel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:2px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:600 15px/1.1 var(--f-ui);cursor:pointer}
+.pel b{font-size:15px}
+.pel .pz,.pel .pm{font:500 9px/1.1 var(--f-ui);color:var(--ink-2)}
+.pel.kN{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pel.kH{background:color-mix(in srgb,var(--ink) 5%,transparent);border-style:dashed}
+.pel.kE{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.pel:hover{border-color:var(--ink)}
+.pel.on{outline:2px solid var(--ink);outline-offset:1px}
+.pel.sw{display:inline-block;width:14px;height:14px;min-height:0;padding:0;margin:0 4px 0 10px;vertical-align:-2px;cursor:default}
+.pseleg{font-size:var(--t-xs);margin:var(--s2) 0}
+.pseinfo{margin:0}
 .dlg p{max-width:var(--measure)}
 .dlghead{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s2)}
 .dlghead h3{margin:0;font:650 var(--t-l)/1.3 var(--f-head)}
@@ -876,6 +890,7 @@ svg circle.cp,svg circle.cn{stroke:rgba(0,0,0,.28);stroke-width:.6}
       <button class="syncbtn" id="syncBtn" title="Anmelden oder Fortschritt übertragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span>Konto / Sync</span></button></div>
   </aside>
   <dialog id="syncDlg" class="dlg" aria-labelledby="syncTitle"></dialog>
+  <dialog id="pseDlg" class="dlg psedlg" aria-labelledby="pseTitle"></dialog>
   <main id="main"></main>
 </div>
 
@@ -3616,6 +3631,33 @@ const MG = [
   [37,85.47,1,5,[2,8,18,8,1],85,[85]], [38,87.62,2,5,[2,8,18,8,2],88,[84,86,87,88]], [49,114.82,3,5,[2,8,18,18,3],115,[113]], [50,118.71,4,5,[2,8,18,18,4],120,[112,114,115,116,117,118,119,120,122,124]], [51,121.76,5,5,[2,8,18,18,5],121,[121,123]], [52,127.60,6,5,[2,8,18,18,6],130,[120,122,123,124,125,126]], [53,126.90,7,5,[2,8,18,18,7],127,[127]], [54,131.29,8,5,[2,8,18,18,8],132,[126,128,129,130,131,132,134]]
 ].map(r => ({z:r[0], sym:CH_SYM[r[0]-1], name:CH_NAME[r[0]-1], mass:r[1], group:r[2], period:r[3], cfg:r[4], a0:r[5], stable:r[6], val:r[0]===2 ? 2 : r[2]}));
 const mgBy = z => MG.find(m => m.z===z);
+// Periodensystem: Lage im 18er-Raster; Lanthanoide/Actinoide in eigenen Zeilen 9 und 10
+function psePos(z){
+  if(z===1) return [1,1]; if(z===2) return [1,18];
+  const P = [[3,10,2],[11,18,3]]; for(const [a,b,p] of P) if(z>=a && z<=b) return [p, z-a<2 ? z-a+1 : z-a+11];
+  if(z<=36) return [4, z-18]; if(z<=54) return [5, z-36];
+  if(z<=56) return [6, z-54]; if(z<=71) return [9, z-57+3]; if(z<=86) return [6, z-68];
+  if(z<=88) return [7, z-86]; return [10, z-89+3];
+}
+const PSE_NM = [1,6,7,8,9,15,16,17,34,35,53], PSE_HM = [5,14,32,33,51,52], PSE_NG = [2,10,18,36,54,86];
+const pseKind = z => PSE_NG.includes(z) ? 'Edelgas' : PSE_NM.includes(z) ? 'Nichtmetall' : PSE_HM.includes(z) ? 'Halbmetall' : 'Metall';
+const PSE_EN = {1:2.2,3:1.0,4:1.6,5:2.0,6:2.6,7:3.0,8:3.4,9:4.0,11:0.9,12:1.3,13:1.6,14:1.9,15:2.2,16:2.6,17:3.2,19:0.8,20:1.0,35:3.0,53:2.7};
+function openPSE(){
+  const dlg = $('#pseDlg');
+  const cells = CH_SYM.map((sym,i) => { const z = i+1, [r,c] = psePos(z), m = mgBy(z);
+    return `<button type="button" class="pel k${pseKind(z)[0]}" data-z="${z}" style="grid-row:${r};grid-column:${c}" title="${esc(CH_NAME[i])}"><span class="pz">${z}</span><b>${sym}</b>${m ? `<span class="pm">${m.mass}</span>` : ''}</button>`; }).join('');
+  dlg.innerHTML = `<form method="dialog" class="dlghead"><h3 id="pseTitle">Periodensystem</h3><button class="btn ghost">Schliessen</button></form>
+    <div class="psewrap"><div class="psegrid">${cells}<span class="pgap" style="grid-row:8;grid-column:1"></span></div></div>
+    <p class="muted pseleg"><span class="pel kN sw"></span>Nichtmetall <span class="pel kH sw"></span>Halbmetall <span class="pel kE sw"></span>Edelgas <span class="pel kM sw"></span>Metall · römische Zahl = Hauptgruppe = Valenzelektronen</p>
+    <div class="card pseinfo" id="pseInfo"><p class="muted" style="margin:0">Tippe auf ein Element für Details.</p></div>`;
+  dlg.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
+    const z = +b.dataset.z, m = mgBy(z), [r] = psePos(z);
+    dlg.querySelectorAll('.pel.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    $('#pseInfo').innerHTML = `<h3 style="margin:0 0 var(--s1)">${CH_SYM[z-1]} · ${esc(CH_NAME[z-1])}</h3><p style="margin:0">Ordnungszahl ${z} (${z} Protonen, ${z} Elektronen) · ${pseKind(z)} · Periode ${r>7 ? r-3 : r}${m ? ` · Hauptgruppe ${m.group}` : r>7 ? (r===9 ? ' · Lanthanoid' : ' · Actinoid') : ' · Nebengruppe'}</p>
+      ${m ? `<p style="margin:var(--s1) 0 0">Atommasse ${m.mass} u · Schalen ${m.cfg.map((n,i) => SHELLS[i]+' '+n).join(', ')} · Valenzelektronen ${m.val}${m.group>=4 && m.group<=7 ? ` · bildet ${8-m.group} Bindung${8-m.group===1?'':'en'}` : z===1 ? ' · bildet 1 Bindung' : ''}${PSE_EN[z] ? ` · EN ${PSE_EN[z]}` : ''}</p>` : ''}`;
+  });
+  if(!dlg.open) dlg.showModal();
+}
 const mgSym = s => MG.find(m => m.sym===s);
 // In der Natur vorkommend, aber (langsam) radioaktiv: zählt für Rein-/Mischelement mit
 const CH_LONG = {'19-40':'radioaktiv (T½ ≈ 1.25 Mia. a), kommt natürlich vor', '37-87':'radioaktiv (T½ ≈ 49 Mia. a), kommt natürlich vor', '49-115':'radioaktiv (T½ ≈ 441 Bio. a), kommt natürlich vor',
@@ -4762,9 +4804,10 @@ function render(){
     <header class="hero"><span class="hwm">${iconSvg(s.id)}</span><span class="hicon">${iconSvg(s.id)}</span>
       <div class="htxt"><p class="hkick">${esc(kick)}</p><h2>${esc(s.label)}</h2><p class="hsub">${esc(chapter)}</p></div>
       ${BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
-    <div class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+    <div class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}${s.id==='bn' ? '<button class="tab" id="pseBtn" type="button">Periodensystem</button>' : ''}</div>
     <div id="view"></div>`;
-  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
+  if($('#pseBtn')) $('#pseBtn').onclick = openPSE;
+  document.querySelectorAll('.tab[data-t]').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
   const v = $('#view'), rk = cur+'|'+tab+'|'+exOpen; if(rk!==renderKey){ v.classList.add('enter'); renderKey = rk; }
   ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, mol:viewMolTrainer, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes})[tab](v, s);
   // Breite Tabellen scrollen in ihrem Kasten statt die ganze Seite zu verbreitern
