@@ -3068,7 +3068,7 @@ function m2xResult(v){
   $('#m2xNew').onclick = () => { M2X = null; viewM2Exam(v); window.scrollTo(0,0); };
   $('#m2xTh').onclick = () => { tab = 'theory'; store.set('tab',tab); render(); window.scrollTo(0,0); };
 }
-const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBN, bg:bankBG};
+const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBonding, bg:bankBG};
 
 // Themen werden reihum gemischt, damit jedes gewählte Thema vorkommt
 function buildPTest(sid, n, topics){
@@ -3819,26 +3819,14 @@ const BONDING_QUESTIONS = [
   ['Welche Aussage zu molekularen Reinstoffen stimmt?', ['Sie leiten elektrischen Strom meist schlecht.','Sie bilden immer Ionengitter.','Sie sind bei Raumtemperatur immer gasförmig.'], 'Ohne frei bewegliche Ladungsträger leiten molekulare Reinstoffe meist schlecht. Ihr Aggregatzustand hängt vom Stoff und der Temperatur ab.']
 ];
 
-function viewBonding(v){
-  v.innerHTML = `<div class="card"><h3>Elektronenpaarbindung und Moleküle</h3>
-    <div class="row" role="group" aria-label="Lernmodus">
-      <button class="btn ghost" data-bonding="theory">Theorie</button>
-      <button class="btn ghost" data-bonding="practice">Zeichenübungen</button>
-      <button class="btn ghost" data-bonding="quiz">Quiz</button>
-      <button class="btn ghost" data-bonding="test">Probetest</button>
-    </div></div><div data-bonding-body></div>`;
-  const body = $('[data-bonding-body]', v);
-  const modes = {theory:bondingTheory, practice:bondingPractice, quiz:el => bondingCheck(el, false), test:el => bondingCheck(el, true)};
-  const buttons = [...v.querySelectorAll('[data-bonding]')];
-  const show = button => {
-    buttons.forEach(item => {
-      item.classList.toggle('ghost', item!==button);
-      item.setAttribute('aria-pressed', String(item===button));
-    });
-    modes[button.dataset.bonding](body);
+const BONDING_CHAPTER = 'Elektronenpaarbindung, Isomere und Skelettformeln';
+const BONDING_TABS = [['bonding','Theorie'],['bonding-practice','Zeichenübungen'],['bonding-quiz','Quiz'],['bonding-test','Probetest'],['notes','Notizen']];
+
+function bankBonding(){
+  return {
+    topics:[BONDING_CHAPTER],
+    bank:BONDING_QUESTIONS.map(([q,a,x], index) => ({topic:BONDING_CHAPTER, key:'bonding'+index, make:() => mcQ({q,a,x})}))
   };
-  buttons.forEach(button => button.onclick = () => show(button));
-  show(buttons[0]);
 }
 
 function bondingTheory(el){
@@ -4552,6 +4540,7 @@ const $ = (s,el=document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function subjStatus(s){
+  if(s.id==='bn') return {info:'Elektronenpaarbindung und Moleküle'};
   const m = mastery(s.id), pct = m.pct, d = BANKS[s.id] ? examDays(s) : null;
   const info = d!==null && d>0 ? `Test in ${d} Tag${d===1?'':'en'}` : d===0 ? 'Heute Test' : s.id==='m3' ? m3Done() + ' / 16 KN bestanden' : !BANKS[s.id] ? 'Noch leer' : pct ? `${pct} % verstanden` : 'Noch offen';
   return {pct, d, info, m};
@@ -4560,9 +4549,9 @@ function renderSide(){
   $('#subjects').innerHTML = SUBJECTS.map(s => { const st = subjStatus(s);
     return `<button class="subj ${s.id===cur?'active':''}" data-s="${s.id}" title="${esc(s.name)}" style="--a:${s.g1};--b:${s.g2}">
       <span class="stile">${iconSvg(s.id)}</span>
-      <span class="txt"><span class="nm">${esc(s.label)}</span><span class="pr">${st.info}</span>${BANKS[s.id] ? `<span class="smini"><i style="width:${st.pct}%"></i></span>` : ''}</span></button>`;
+      <span class="txt"><span class="nm">${esc(s.label)}</span><span class="pr">${st.info}</span>${s.id!=='bn' && BANKS[s.id] ? `<span class="smini"><i style="width:${st.pct}%"></i></span>` : ''}</span></button>`;
   }).join('') + gNavHtml() + frNavHtml();
-  document.querySelectorAll('.subj').forEach(b => b.onclick = () => { cur=b.dataset.s; store.set('subject',cur); tab='overview'; exOpen=null; render(); });
+  document.querySelectorAll('.subj').forEach(b => b.onclick = () => { cur=b.dataset.s; store.set('subject',cur); tab=cur==='bn' ? 'bonding' : 'overview'; store.set('tab',tab); exOpen=null; render(); });
 }
 
 let renderKey = '';
@@ -4571,33 +4560,26 @@ function render(){
   if(cur==='friends'){ renderSide(); const rs = document.documentElement.style; rs.setProperty('--c', FR_TILE.g2); rs.setProperty('--g1', FR_TILE.g1); rs.setProperty('--g2', FR_TILE.g2); renderKey = 'friends'; return viewFriends(); }
   if(cur==='grades'){ renderSide(); const rs = document.documentElement.style; rs.setProperty('--c', G_TILE.g2); rs.setProperty('--g1', G_TILE.g1); rs.setProperty('--g2', G_TILE.g2); renderKey = 'grades'; return viewGrades(); }
   if(!SUBJECTS.some(x => x.id===cur)) cur = 'bw';
-  if(tab==='lab' && cur!=='bn') tab = 'overview';
-  if(tab==='bonding' && cur!=='bn') tab = 'overview';
+  if(cur==='bn' && !BONDING_TABS.some(([id]) => id===tab)) tab = 'bonding';
+  if(cur!=='bn' && (tab==='lab' || tab.startsWith('bonding'))) tab = 'overview';
   if((tab==='kn' || tab==='gs') && cur!=='m3') tab = 'overview';
   if(tab==='exam' && cur!=='m2') tab = 'overview';
   renderSide();
   const s = SUBJECTS.find(x => x.id===cur);
   const rs = document.documentElement.style; rs.setProperty('--c', s.color); rs.setProperty('--g1', s.g1); rs.setProperty('--g2', s.g2);
-  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
+  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BONDING_CHAPTER : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
   const kick = s.kick || ['BIN26a','BMZ'].concat(s.teacher ? [s.teacher] : []).join(' · '), R = 34, C = 2*Math.PI*R;
-  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['lab','Labor']] : []),...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
+  const tabs = s.id==='bn' ? BONDING_TABS : s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
   $('#main').innerHTML = `
     <header class="hero"><span class="hwm">${iconSvg(s.id)}</span><span class="hicon">${iconSvg(s.id)}</span>
       <div class="htxt"><p class="hkick">${esc(kick)}</p><h2>${esc(s.label)}</h2><p class="hsub">${esc(chapter)}</p></div>
-      ${BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
+      ${s.id!=='bn' && BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
     <div class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div id="view"></div>`;
-  if(s.id==='bn') {
-    const bondingTab = document.createElement('button');
-    bondingTab.type = 'button';
-    bondingTab.className = tab==='bonding' ? 'tab active' : 'tab';
-    bondingTab.dataset.t = 'bonding';
-    bondingTab.textContent = 'Moleküle';
-    $('#main .tabs').children[1].after(bondingTab);
-  }
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
   const v = $('#view'), rk = cur+'|'+tab+'|'+exOpen; if(rk!==renderKey){ v.classList.add('enter'); renderKey = rk; }
-  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes, bonding:viewBonding})[tab](v, s);
+  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes,
+    bonding:bondingTheory, 'bonding-practice':bondingPractice, 'bonding-quiz':el => bondingCheck(el, false), 'bonding-test':el => bondingCheck(el, true)})[tab](v, s);
   // Breite Tabellen scrollen in ihrem Kasten statt die ganze Seite zu verbreitern
   if(tab==='theory' || tab==='kn') v.querySelectorAll('table').forEach(t => { if(!t.closest('.tablewrap')){ const w = document.createElement('div'); w.className = 'tablewrap'; t.replaceWith(w); w.appendChild(t); } });
 }
