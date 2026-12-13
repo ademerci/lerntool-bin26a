@@ -527,6 +527,21 @@ svg circle.cp,svg circle.cn{stroke:rgba(0,0,0,.28);stroke-width:.6}
 .molq .fb{margin:0 0 var(--s2)}
 .molpick{flex-wrap:wrap}
 .molsol{border-top:1px solid var(--line);margin-top:var(--s3);padding-top:var(--s2)}
+.figgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.fig{margin:0;padding:var(--s2);border:1px solid var(--line);border-radius:10px;position:relative}
+.fig .molsvg{margin:0 auto var(--s1);max-width:200px}
+.fig figcaption{font:var(--t-xs)/1.45 var(--f-ui);color:var(--ink-2)}
+.fig figcaption b{display:block;color:var(--ink);font-size:var(--t-s)}
+.fig .ang{display:inline-block;margin:2px 0 4px;padding:1px 8px;border-radius:999px;background:var(--ink);color:var(--bg, #fff);font-weight:700}
+.molsvg.geo .arc{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:3 3;opacity:.7}
+.molsvg.geo .lobe{fill:color-mix(in srgb,currentColor 12%,transparent);stroke:currentColor;stroke-width:1.2}
+.molsvg.geo .dot{fill:currentColor}
+.molsvg.geo .wedge{fill:currentColor}
+.molsvg.geo text{font-size:17px}
+.molsvg.skel.ann text{font-size:15px}
+.molsvg.skel.ann line{stroke-width:2.4}
+.skf .skon{position:absolute;inset:var(--s2) var(--s2) auto;opacity:0;transition:opacity .2s;background:var(--paper)}
+.skf:hover .skon,.skf:focus .skon,.skf:focus-within .skon{opacity:1}
 
 /* ---------- Streak, Rangliste, Duell ---------- */
 .actrow{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3272,18 +3287,55 @@ function skelFormula(k){ const c = skelCount(k); return SUB('C' + c.C + 'H' + c.
 function skelWrong(k){ const c = skelCount(k), f = (C,H) => SUB('C' + C + 'H' + H + (c.O ? 'O' : ''));
   return [f(c.C, c.H - 2), f(c.C, c.H + 2), f(c.C + 1, c.H)]; }
 const normF = s => String(s).replace(/[₀-₉]/g, d => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(d)]).replace(/\s/g,'').replace(/([A-Z][a-z]?)(?=[A-Z]|$)/g,'$11').toUpperCase();
-function skelSvg(k){
+function skelSvg(k, ann){
   const S = 46, P = 24, xs = k.p.map(p => p[0]), ys = k.p.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
   const W = (Math.max(...xs)-x0)*S + 2*P + 20, H = (Math.max(...ys)-y0)*S + 2*P;
   const X = p => (p[0]-x0)*S + P, Y = p => (p[1]-y0)*S + P;
   let out = '';
-  k.e.forEach(([i,j]) => { const A = k.p[i], B = k.p[j], dx = X(B)-X(A), dy = Y(B)-Y(A), L = Math.hypot(dx,dy), ca = A[2] ? 12 : 0, cb = B[2] ? 12 : 0;
+  k.e.forEach(([i,j]) => { const A = k.p[i], B = k.p[j], dx = X(B)-X(A), dy = Y(B)-Y(A), L = Math.hypot(dx,dy), ca = A[2] ? (ann ? 17 : 12) : 0, cb = B[2] ? (ann ? 17 : 12) : 0;
     out += `<line x1="${(X(A)+dx/L*ca).toFixed(1)}" y1="${(Y(A)+dy/L*ca).toFixed(1)}" x2="${(X(B)-dx/L*cb).toFixed(1)}" y2="${(Y(B)-dy/L*cb).toFixed(1)}"/>`; });
   k.p.forEach(p => { if(p[2]) out += `<text x="${X(p).toFixed(1)}" y="${Y(p).toFixed(1)}">${p[2]}</text>`; });
-  return `<svg class="molsvg skel" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Skelettformel">${out}</svg>`;
+  return `<svg class="molsvg skel" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Skelettformel">${out}</svg>`.replace('class="molsvg skel"', ann ? 'class="molsvg skel ann"' : 'class="molsvg skel"');
 }
 
 let MT = {mode:'lewis', i:0, show:false};
+
+/* ---- Bilder: EPA-Formen mit Winkel, Skelettformeln mit eingeblendeten C und H ---- */
+const GEO = {
+  'linear':{c:'C', b:[[180,'','O'],[0,'','O']], lp:[], arc:null, ex:'CO₂', ang:'180°', txt:'2 Bereiche, keine freien Paare'},
+  'trigonal-planar':{c:'C', b:[[-90,'','O'],[150,'','H'],[30,'','H']], lp:[], arc:[30,150], ex:'H₂CO', ang:'120°', txt:'3 Bereiche, flach'},
+  'tetraedrisch':{c:'C', b:[[-90,'','H'],[160,'','H'],[60,'w','H'],[20,'d','H']], lp:[], arc:[160,270], ex:'CH₄', ang:'109.5°', txt:'4 Bindungen, räumlich'},
+  'trigonal-pyramidal':{c:'N', b:[[160,'','H'],[60,'w','H'],[20,'d','H']], lp:[-90], arc:[60,160], ex:'NH₃', ang:'≈ 107°', txt:'3 Bindungen + 1 freies Paar'},
+  'gewinkelt':{c:'O', b:[[150,'','H'],[30,'','H']], lp:[-130,-50], arc:[30,150], ex:'H₂O', ang:'≈ 104.5°', txt:'2 Bindungen + 2 freie Paare'}
+};
+function geoSvg(name){
+  const g = GEO[name], C = [90,80], rad = d => d*Math.PI/180, pt = (d,r) => [C[0]+Math.cos(rad(d))*r, C[1]+Math.sin(rad(d))*r], F = p => p.map(n => n.toFixed(1)).join(',');
+  let o = '';
+  if(g.arc){ const a = pt(g.arc[0],26), b = pt(g.arc[1],26); o += '<path class="arc" d="M' + F(a) + ' A26,26 0 0 1 ' + F(b) + '"/>'; }
+  g.lp.forEach(d => { const m = pt(d,27), q = pt(d,22), r1 = pt(d+90,0), n = [Math.cos(rad(d+90))*4, Math.sin(rad(d+90))*4];
+    o += '<ellipse class="lobe" cx="' + m[0].toFixed(1) + '" cy="' + m[1].toFixed(1) + '" rx="15" ry="9" transform="rotate(' + d + ' ' + F(m) + ')"/>';
+    o += '<circle class="dot" cx="' + (q[0]+n[0]+Math.cos(rad(d))*5).toFixed(1) + '" cy="' + (q[1]+n[1]+Math.sin(rad(d))*5).toFixed(1) + '" r="2.2"/><circle class="dot" cx="' + (q[0]-n[0]+Math.cos(rad(d))*5).toFixed(1) + '" cy="' + (q[1]-n[1]+Math.sin(rad(d))*5).toFixed(1) + '" r="2.2"/>'; });
+  g.b.forEach(([d,k,sym]) => { const a = pt(d,13), e = pt(d,52), n = [Math.cos(rad(d+90)), Math.sin(rad(d+90))];
+    if(k==='w') o += '<polygon class="wedge" points="' + F(a) + ' ' + F([e[0]+n[0]*5,e[1]+n[1]*5]) + ' ' + F([e[0]-n[0]*5,e[1]-n[1]*5]) + '"/>';
+    else if(k==='d') for(let t=0; t<6; t++){ const c = pt(d,15+t*7), w = 1+t*.8; o += '<line x1="' + (c[0]+n[0]*w).toFixed(1) + '" y1="' + (c[1]+n[1]*w).toFixed(1) + '" x2="' + (c[0]-n[0]*w).toFixed(1) + '" y2="' + (c[1]-n[1]*w).toFixed(1) + '"/>'; }
+    else o += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '"/>';
+    const t = pt(d,64); o += '<text x="' + t[0].toFixed(1) + '" y="' + t[1].toFixed(1) + '">' + sym + '</text>'; });
+  o += '<text x="' + C[0] + '" y="' + C[1] + '">' + g.c + '</text>';
+  return '<svg class="molsvg geo" viewBox="0 0 180 160" role="img" aria-label="' + name + ', ' + g.ang + '">' + o + '</svg>';
+}
+function geoGallery(){
+  return '<h4>Die 5 Formen auf einen Blick</h4><p class="muted" style="font-size:var(--t-xs)">Keil = Bindung zeigt zu dir, gestrichelt = Bindung zeigt nach hinten, Wolke = freies Elektronenpaar, Bogen = Bindungswinkel.</p><div class="figgrid">'
+    + GEOS.map(n => { const g = GEO[n]; return '<figure class="fig">' + geoSvg(n) + '<figcaption><b>' + n + '</b><span class="ang">' + g.ang + '</span>' + g.ex + ' · ' + g.txt + '</figcaption></figure>'; }).join('') + '</div>';
+}
+function skelLabeled(k){
+  const deg = k.p.map((_,i) => k.e.filter(e => e.includes(i)).length), H = n => n===0 ? 'C' : 'CH' + (n>1 ? SUB(n) : '');
+  return skelSvg({p:k.p.map((p,i) => p[2] ? p : [p[0],p[1],H(4-deg[i])]), e:k.e}, true);
+}
+function skelGallery(ids, title){
+  return '<h4>' + title + '</h4><div class="figgrid">' + ids.map(id => { const k = SKEL.find(x => x.id===id);
+    return '<figure class="fig skf" tabindex="0">' + skelSvg(k) + '<div class="skon">' + skelLabeled(k) + '</div><figcaption><b>' + esc(k.name) + '</b>' + k.grp + '<b>' + skelFormula(k) + '</b></figcaption></figure>'; }).join('')
+    + '</div><p class="muted" style="font-size:var(--t-xs)">Tippe oder fahre über ein Bild: dann siehst du, welches C wie viele H trägt.</p>';
+}
 function viewMolTrainer(v){
   const done = store.get('bn2.mol', {}), sdone = store.get('bn2.sk', {});
   const head = `<div class="card"><h3>Molekül-Trainer</h3><p class="muted">Wähle ein Molekül, rechne selbst und prüfe. Erst danach die Lösung anschauen.</p>
@@ -3299,7 +3351,7 @@ function viewMolTrainer(v){
         <label>4. Form ${m.center ? 'um das Zentralatom ' + m.center : 'des Moleküls'}<select id="mq4"><option value="">wählen</option>${GEOS.map(g => `<option>${g}</option>`).join('')}</select></label><p class="fb" id="mf4"></p>
       </div>
       <div class="row"><button class="btn" id="mqCheck">Prüfen</button><button class="btn ghost" id="mqShow">${MT.show ? 'Lösung verbergen' : 'Lösung zeigen'}</button><button class="btn ghost" id="mqNext">Nächstes Molekül</button></div>
-      ${MT.show ? `<div class="molsol">${molSvg(m)}<p><b>Rechnung:</b> ${m.a.map(a => a[0]).join(' + ')} = ${m.a.map(a => VAL[a[0]]).join(' + ')} = <b>${st.ve}</b> Valenzelektronen = ${st.ve/2} Paare. Davon <b>${st.bp}</b> bindend und <b>${st.lp}</b> frei.</p><p><b>Form:</b> ${esc(m.why)}</p></div>` : ''}</div>`;
+      ${MT.show ? `<div class="molsol">${molSvg(m)}<p><b>Rechnung:</b> ${m.a.map(a => a[0]).join(' + ')} = ${m.a.map(a => VAL[a[0]]).join(' + ')} = <b>${st.ve}</b> Valenzelektronen = ${st.ve/2} Paare. Davon <b>${st.bp}</b> bindend und <b>${st.lp}</b> frei.</p><p><b>Form:</b> ${esc(m.why)}</p>${m.center ? `<figure class="fig" style="max-width:220px">${geoSvg(m.geo)}<figcaption><b>${m.geo}</b><span class="ang">${GEO[m.geo].ang}</span></figcaption></figure>` : ''}</div>` : ''}</div>`;
     const set = (n, ok, msg) => { const inp = $('#mq'+n), f = $('#mf'+n); inp.classList.toggle('ok', ok); inp.classList.toggle('bad', !ok); f.className = 'fb ' + (ok ? 'ok' : 'bad'); f.textContent = msg; };
     $('#mqCheck').onclick = () => {
       const a = [+$('#mq1').value, +$('#mq2').value, +$('#mq3').value], g = $('#mq4').value;
@@ -8014,7 +8066,7 @@ function viewOverview(v, s){
 }
 
 function viewTheory(v, s){
-  if(s.id==='bn'){ v.innerHTML = BN2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join('') + `<div class="sectiontitle">${esc(BN.chapter)}</div>` + chTheory().map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join(''); v.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => goLab(b.dataset.lab)); return; }
+  if(s.id==='bn'){ v.innerHTML = BN2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}${i===3 ? skelGallery(['propan','butan','ethanol','prop2ol'],'Skelettformeln lesen') : i===4 ? skelGallery(['butan','mprop'],'C₄H₁₀: 2 Isomere') + skelGallery(['pentan','mbut','dmprop'],'C₅H₁₂: 3 Isomere') + skelGallery(['ethanol','dme'],'C₂H₆O: 2 Isomere') : i===5 ? geoGallery() : ''}</div>`).join('') + `<div class="sectiontitle">${esc(BN.chapter)}</div>` + chTheory().map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join(''); v.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => goLab(b.dataset.lab)); return; }
   if(s.id==='m3') return viewM3Theory(v);
   if(s.id==='bg'){ v.innerHTML = BG.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join(''); return; }
   if(s.id==='m2'){ v.innerHTML = M2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3>${g.h}</div>`).join(''); return; }
