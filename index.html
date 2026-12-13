@@ -3799,12 +3799,125 @@ function bankBN(){
 function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : s.id==='m2' ? 'm2.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
 const goLab = sec => { LAB.sec = sec; tab = 'lab'; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); };
 const BN_EXAM = '2026-11-09';   // laut Teams, kann im Feld geändert werden
+const BONDING_QUESTIONS = [
+  ['Welches ist ein Elementmolekül?', ['O₂','CO₂','H₂O'], 'O₂ besteht ausschliesslich aus Sauerstoffatomen.'],
+  ['Was geschieht beim Brechen einer Bindung?', ['Energie wird aufgenommen.','Energie wird frei.','Es findet kein Energieumsatz statt.'], 'Das Trennen gebundener Atome kostet Energie. Bei der Bildung derselben Bindung wird Energie frei.'],
+  ['Wie viele Elektronen teilen die Atome in N≡N?', ['6','3','2'], 'Eine Dreifachbindung besteht aus drei gemeinsamen Elektronenpaaren.'],
+  ['Wie viele freie Elektronenpaare hat das O-Atom in H₂O?', ['2','1','0'], 'Zwei der sechs Valenzelektronen des O-Atoms steuern je eines zu einer Bindung bei. Vier bleiben als zwei freie Paare.'],
+  ['Welche Summenformel gehört zu CH₃–CH₂–CH₂–OH?', ['C₃H₈O','C₃H₇O','C₄H₁₀O'], 'Zähle drei C, acht H (eins davon in OH) und ein O.'],
+  ['Was sind CH₃CH₂OH und CH₃OCH₃?', ['Konstitutionsisomere','Zwei Schreibweisen desselben Moleküls','Elementmoleküle'], 'Beide haben C₂H₆O. Im Ethanol ist O an C und H gebunden, im Ether an zwei C.'],
+  ['Was bedeutet eine unbeschriftete Ecke in einer Skelettformel?', ['Ein C-Atom','Ein freies Elektronenpaar','Ein O-Atom'], 'An unbeschrifteten Enden und Ecken sitzt jeweils ein C-Atom. Die daran gebundenen H werden ergänzt.'],
+  ['Welche Geometrie hat NH₃?', ['Trigonal-pyramidal','Trigonal-planar','Linear'], 'Um N liegen drei Bindungsbereiche und ein freies Elektronenpaar. Die drei H bilden mit N eine Pyramide.'],
+  ['Wie viele Elektronenbereiche liegen im EPA-Modell um das C-Atom von CO₂?', ['2','4','3'], 'Jede Doppelbindung zählt als ein Bereich. Zwei Bereiche liegen sich gegenüber, CO₂ ist linear.'],
+  ['Welche Regel gilt für Wasserstoff in H–Cl?', ['Es erreicht mit zwei Elektronen die Heliumkonfiguration.','Es erreicht acht Elektronen.','Es erhält drei freie Paare.'], 'Für H ist die erste Schale mit zwei Elektronen voll. Das gemeinsame Paar zählt bei beiden Atomen.'],
+  ['Wie viele C-Atome hat eine unverzweigte Skelettformel aus drei verbundenen Strichen?', ['4','3','2'], 'Zwei Enden und zwei Knicke ergeben vier C-Atome.'],
+  ['Welche Geometrie hat CH₄?', ['Tetraedrisch','Gewinkelt','Trigonal-planar'], 'Vier Bindungsbereiche ohne freie Paare am zentralen C richten sich tetraedrisch aus.'],
+  ['Wie viele freie Paare hat jedes O-Atom in O=O?', ['2','1','3'], 'Jedes O hat zwei Bindungspaare und zwei freie Paare, also acht Elektronen in seiner Valenzschale.'],
+  ['Welche Gruppenformel hat das verzweigte Isomer von Butan?', ['CH₃–CH(CH₃)–CH₃','CH₃–CH₂–CH₂–CH₃','CH₃–CH₂–CH₃'], '2-Methylpropan hat ein zentrales CH mit drei CH₃-Gruppen und dieselbe Summenformel C₄H₁₀ wie Butan.'],
+  ['Welche Geometrie hat das C-Atom in H₂C=O?', ['Trigonal-planar','Tetraedrisch','Linear'], 'Zwei C–H-Bindungen und eine C=O-Doppelbindung ergeben drei Bereiche um C.'],
+  ['Warum gehen Edelgase im einfachen Modell selten Bindungen ein?', ['Ihre Valenzschale ist bereits voll.','Sie haben keine Elektronen.','Ihre Valenzschale ist halb besetzt.'], 'Helium hat zwei Valenzelektronen, die übrigen Edelgase acht. Die volle Schale ist besonders stabil.'],
+  ['Welche Aussage zu molekularen Reinstoffen stimmt?', ['Sie leiten elektrischen Strom meist schlecht.','Sie bilden immer Ionengitter.','Sie sind bei Raumtemperatur immer gasförmig.'], 'Ohne frei bewegliche Ladungsträger leiten molekulare Reinstoffe meist schlecht. Ihr Aggregatzustand hängt vom Stoff und der Temperatur ab.']
+];
+
+function viewBonding(v){
+  v.innerHTML = `<div class="card"><h3>Elektronenpaarbindung und Moleküle</h3>
+    <div class="row" role="group" aria-label="Lernmodus">
+      <button class="btn ghost" data-bonding="theory">Theorie</button>
+      <button class="btn ghost" data-bonding="practice">Zeichenübungen</button>
+      <button class="btn ghost" data-bonding="quiz">Quiz</button>
+      <button class="btn ghost" data-bonding="test">Probetest</button>
+    </div></div><div data-bonding-body></div>`;
+  const body = $('[data-bonding-body]', v);
+  const modes = {theory:bondingTheory, practice:bondingPractice, quiz:el => bondingCheck(el, false), test:el => bondingCheck(el, true)};
+  const buttons = [...v.querySelectorAll('[data-bonding]')];
+  const show = button => {
+    buttons.forEach(item => {
+      item.classList.toggle('ghost', item!==button);
+      item.setAttribute('aria-pressed', String(item===button));
+    });
+    modes[button.dataset.bonding](body);
+  };
+  buttons.forEach(button => button.onclick = () => show(button));
+  show(buttons[0]);
+}
+
+function bondingTheory(el){
+  el.innerHTML = `<div class="card"><h3>1. Elektronenpaarbindung</h3>
+    <p>Bei einer kovalenten Bindung teilen zwei Atome Elektronenpaare. Beide positiv geladenen Atomkerne ziehen die gemeinsamen Elektronen an. Ein, zwei oder drei gemeinsame Paare ergeben eine Einfach-, Doppel- oder Dreifachbindung.</p>
+    <p>Beim Bilden einer Bindung wird Energie frei. Um dieselbe Bindung zu trennen, muss Energie zugeführt werden. <b>Bindungsenergie</b> bezeichnet die Energie zum Trennen einer bestimmten Bindung.</p>
+    <p><b>Elementmoleküle</b> enthalten Atome nur eines Elements, etwa O₂ oder N₂. <b>Verbindungsmoleküle</b> enthalten mindestens zwei verschiedene Elemente, etwa H₂O oder CO₂. Molekulare Reinstoffe leiten meist schlecht. Ihre Schmelz- und Siedepunkte hängen unter anderem von den Kräften zwischen ihren Molekülen ab.</p></div>
+    <div class="card"><h3>2. Lewis-Formeln und Oktettregel</h3>
+    <ol><li>Zähle die Valenzelektronen aller Atome.</li><li>Verbinde die Atome mit Einfachbindungen. H ist immer aussen. Ein Bindungsstrich verbraucht zwei Elektronen.</li><li>Ergänze freie Paare, zuerst bei den Aussenatomen. H braucht insgesamt zwei Elektronen. Für C, N, O und die Halogene gilt bei den üblichen Beispielen die Oktettregel.</li><li>Fehlen dem Zentralatom Elektronen, können freie Paare benachbarter Atome zusätzliche Bindungen bilden. Prüfe mit je einem Kreis ums Atom die Paare, die du für dieses Atom mitzählen darfst. Jedes bindende Paar zählt bei beiden beteiligten Atomen.</li></ol>
+    <p>Edelgase haben bereits eine volle Valenzschale. Darum reagieren sie unter gewöhnlichen Bedingungen kaum.</p>
+    <p><b>Beispiel CO₂:</b> C bringt 4, jedes O 6 Valenzelektronen. In O=C=O liegen 8 der 16 Elektronen in Bindungen. Die übrigen bilden je zwei freie Paare an jedem O. C und beide O kommen auf je acht Elektronen.</p></div>
+    <div class="card"><h3>3. Summen-, Gruppen- und Skelettformeln</h3>
+    <p>Die <b>Summenformel</b> zählt die Atome, etwa C₄H₁₀. Die <b>Gruppenformel</b> zeigt die Atomgruppen und ihre Verknüpfung, etwa CH₃–CH₂–CH₂–CH₃. In der <b>Skelettformel</b> ist jedes unbeschriftete Ende und jeder Knick ein C-Atom. Ergänze dort gedanklich so viele H, dass C vier Bindungen hat. Andere Atome und deren H, etwa OH, werden eingezeichnet.</p>
+    <figure style="margin:var(--s3) 0"><svg viewBox="0 0 320 72" style="width:100%;max-width:320px" role="img" aria-label="Links Butan als Zickzack mit drei Bindungsstrichen. Rechts 2-Methylpropan mit drei Armen am mittleren C."><path d="M15 49 L48 27 L81 49 L114 27 M220 48 L252 30 L284 48 M252 30 L252 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="69" fill="currentColor" font-size="12">Butan</text><text x="209" y="69" fill="currentColor" font-size="12">2-Methylpropan</text></svg></figure>
+    <p><b>Konstitutionsisomere</b> haben dieselbe Summenformel und unterschiedlich verknüpfte Atome. C₄H₁₀ ergibt Butan und 2-Methylpropan, C₂H₆O ergibt Ethanol und Dimethylether. Drehen oder Spiegeln derselben Verknüpfung erzeugt kein neues Konstitutionsisomer.</p></div>
+    <div class="card"><h3>4. Molekülgeometrie mit dem EPA-Modell</h3>
+    <p>Elektronenbereiche am Zentralatom stossen sich ab und richten sich möglichst weit voneinander entfernt aus. Jede Einfach-, Doppel- oder Dreifachbindung zählt als ein Bereich. Jedes freie Paar zählt ebenfalls als ein Bereich. Die Molekülform beschreibt die Lage der Atome.</p>
+    <ul><li><b>Linear</b> – CO₂: zwei Bindungsbereiche.</li><li><b>Trigonal-planar</b> – H₂C=O: drei Bindungsbereiche am C.</li><li><b>Tetraedrisch</b> – CH₄: vier Bindungsbereiche.</li><li><b>Trigonal-pyramidal</b> – NH₃: drei Bindungsbereiche und ein freies Paar.</li><li><b>Gewinkelt</b> – H₂O: zwei Bindungsbereiche und zwei freie Paare.</li></ul></div>
+    <div class="card"><h3>5. Wichtige Moleküle</h3>
+    <p><b>Zweiatomige Elementmoleküle:</b> H₂, N₂, O₂, F₂, Cl₂, Br₂ und I₂. N₂ hat eine Dreifachbindung, O₂ eine Doppelbindung. Bei den übrigen steht eine Einfachbindung. Weitere Beispiele für Elementmoleküle sind P₄ und S₈.</p>
+    <p>Die folgende Liste zeigt die Verknüpfung. Für die vollständige Lewis-Formel zeichnest du auch die freien Paare ein. In diesen Beispielen hat H keine freien Paare, C ebenfalls keine, N und P je eines, O und S je zwei und ein einfach gebundenes Halogen je drei.</p>
+    <ul><li><b>Hydrogenhalogenide und Schwefelwasserstoff:</b> H–Cl, H–F, H–S–H.</li><li><b>Wasser und Wasserstoffperoxid:</b> H–O–H, H–O–O–H.</li><li><b>Ammoniak und Hydrazin:</b> NH₃ (drei N–H), H₂N–NH₂.</li><li><b>Kohlenstoffdioxid, Cyanwasserstoff:</b> O=C=O, H–C≡N.</li><li><b>Ethan, Butan, 2-Methylpropan:</b> CH₃–CH₃, CH₃–CH₂–CH₂–CH₃, CH₃–CH(CH₃)–CH₃.</li><li><b>Ethanol und Dimethylether:</b> CH₃–CH₂–OH, CH₃–O–CH₃.</li><li><b>Trifluormethan und Chloroform:</b> CHF₃ und CHCl₃, mit C in der Mitte.</li><li><b>Phosphortrichlorid:</b> PCl₃, mit drei P–Cl-Bindungen.</li><li><b>Ameisensäure:</b> H–C(=O)–O–H.</li><li><b>Glucose (offenkettig):</b> O=CH–(CHOH)₄–CH₂OH. Die Gruppenformel allein zeigt die Stereochemie nicht.</li></ul></div>`;
+}
+
+function bondingPractice(el){
+  el.innerHTML = `<div class="card"><h3>Zeichnen und vergleichen</h3>
+    <p>Zeichne zuerst auf Papier. Öffne danach die Lösung und vergleiche Bindungen und freie Paare.</p>
+    <details><summary>1. O₂ und N₂ als Lewis-Formeln</summary><p>O=O mit je zwei freien Paaren. N≡N mit je einem freien Paar. Jedes Atom kommt auf acht Elektronen, wenn du seine bindenden Paare mitzählst.</p></details>
+    <details><summary>2. HCN und H₂O₂ als Lewis-Formeln</summary><p>H–C≡N mit einem freien Paar an N. H–O–O–H mit je zwei freien Paaren an O.</p></details>
+    <details><summary>3. Zwei Isomere von C₂H₆O</summary><p>CH₃–CH₂–OH (Ethanol) und CH₃–O–CH₃ (Dimethylether). Wenn du die Lewis-Formel zeichnest, gib jedem O zwei freie Paare und zeichne alle C–H-Bindungen ein.</p></details>
+    <details><summary>4. Skelettformeln für beide Isomere von C₄H₁₀</summary><p>Butan: drei Striche als fortlaufendes Zickzack. 2-Methylpropan: drei Striche gehen vom mittleren C weg. Zähle jeweils vier C und ergänze anhand der Bindungen zehn H.</p></details>
+    <details><summary>5. Gruppenformel CH₃–CH(OH)–CH₃ umschreiben</summary><p>Summenformel C₃H₈O. Als Skelett: zwei Striche mit einem Knick, vom mittleren C führt ein weiterer Strich zu einem ausgeschriebenen OH.</p></details>
+    <details><summary>6. Die Form von H₂O und NH₃ mit EPA erklären</summary><p>Beide Zentralatome haben vier Elektronenbereiche. H₂O hat zwei freie Paare und ist gewinkelt. NH₃ hat ein freies Paar und ist trigonal-pyramidal.</p></details>
+    </div>`;
+}
+
+function bondingCheck(el, exam){
+  const questions = exam ? shuffle(BONDING_QUESTIONS.slice()) : shuffle(BONDING_QUESTIONS.slice()).slice(0,10);
+  el.innerHTML = `<div class="card"><h3>${exam?'Probetest':'Quiz'}</h3>
+    <p>${exam?'Beantworte alle Fragen ohne Lösungen. Die Auswertung kommt am Schluss.':'Du erhältst nach jeder Antwort eine Erklärung.'}</p>
+    <form><div class="fb" role="status"></div>${questions.map(([question, options], index) => `<fieldset class="card" style="min-width:0"><legend>${index+1}. ${esc(question)}</legend>
+      ${shuffle(options.map((label,i) => ({label, correct:i===0}))).map(answer => `<label class="goal"><input type="radio" name="bond${index}" value="${Number(answer.correct)}" required><span>${esc(answer.label)}</span></label>`).join('')}
+      <p class="fb" aria-live="polite"></p></fieldset>`).join('')}
+      ${exam?'<button type="submit" class="btn">Probetest auswerten</button>':''}
+      <button type="button" class="btn ghost" data-retry>Neue Runde</button></form></div>`;
+  const form = $('form', el);
+  const fields = [...form.querySelectorAll('fieldset')];
+  const feedback = (field, index) => {
+    const correct = $('input:checked', field).value==='1';
+    const result = $('.fb', field);
+    result.className = `fb ${correct?'ok':'bad'}`;
+    result.textContent = `${correct?'Richtig.':'Richtig wäre: '+questions[index][1][0]+' '} ${questions[index][2]}`;
+    field.disabled = true;
+    return Number(correct);
+  };
+  const showScore = points => { $('[role="status"]', form).textContent = `${points} von ${questions.length} richtig.`; };
+  let points = 0;
+  let answered = 0;
+  if(!exam) fields.forEach((field,index) => field.onchange = () => {
+    points += feedback(field,index);
+    if(++answered===questions.length) showScore(points);
+  });
+  form.onsubmit = event => {
+    event.preventDefault();
+    if(!exam) return;
+    showScore(fields.reduce((total, field, index) => total+feedback(field,index),0));
+    $('button[type="submit"]',form).disabled = true;
+    $('[role="status"]',form).scrollIntoView({block:'center'});
+  };
+  $('[data-retry]', form).onclick = () => bondingCheck(el, exam);
+}
+
 function viewBNOverview(v){
   const g = store.get('bn.goals',{}), date = store.get('bn.date',BN_EXAM), n = BN.goals.filter((_,i) => g[i]).length, d = examDays({id:'bn'});
   const big = d===null ? '' : d>0 ? `<div class="big">${d}</div><div><h3 style="margin:0">Tag${d===1?'':'e'} bis zur Chemie-Prüfung</h3><p class="muted" style="margin:var(--s1) 0 0">${pDate(date).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>` : d===0 ? '<div class="big">0</div><h3>Heute ist die Chemie-Prüfung. Viel Erfolg!</h3>' : '<div class="big">–</div><h3>Die Prüfung ist vorbei</h3>';
   v.innerHTML = `<div class="card countdown">${big || '<div><h3 style="margin:0">Wann ist die Chemie-Prüfung?</h3><p class="muted" style="margin:var(--s1) 0 0">Trag das Datum ein, dann siehst du hier einen Countdown.</p></div>'}
       <div class="row" style="margin-left:auto"><label class="muted" for="bndate">Prüfungsdatum</label><input type="date" id="bndate" value="${date}"></div>
       ${date===BN_EXAM ? '<p class="muted" style="flex-basis:100%;margin:0">Mitbringen: nicht grafikfähiger Taschenrechner. Einen Stoffumfang hat die Lehrperson im Team nicht angegeben.</p>' : ''}</div>
+    <div class="card quizhero"><div><h3>Elektronenpaarbindung und Moleküle</h3><p class="muted">Lewis-Formeln, Isomere, Skelettformeln und EPA-Modell.</p></div><button class="btn" data-go="bonding">Lerneinheit öffnen</button></div>
     <div class="card"><h3>Interaktives Labor</h3><p class="muted">Bau Atome, schiess auf Goldfolie, lass Kerne zerfallen und starte eine Kettenreaktion.</p>
       <div class="exgrid">${LAB_SECS.map(s => `<button class="extile" data-lab="${s[0]}"><span class="t">${esc(s[1])}</span><span class="st">${esc(s[2])}</span></button>`).join('')}</div></div>
     <div class="card"><h3>Lernziele: Was kann ich schon?</h3><p class="muted">${n} von ${BN.goals.length} abgehakt. Hake nur ab, was du wirklich erklären kannst.</p>
@@ -4459,6 +4572,7 @@ function render(){
   if(cur==='grades'){ renderSide(); const rs = document.documentElement.style; rs.setProperty('--c', G_TILE.g2); rs.setProperty('--g1', G_TILE.g1); rs.setProperty('--g2', G_TILE.g2); renderKey = 'grades'; return viewGrades(); }
   if(!SUBJECTS.some(x => x.id===cur)) cur = 'bw';
   if(tab==='lab' && cur!=='bn') tab = 'overview';
+  if(tab==='bonding' && cur!=='bn') tab = 'overview';
   if((tab==='kn' || tab==='gs') && cur!=='m3') tab = 'overview';
   if(tab==='exam' && cur!=='m2') tab = 'overview';
   renderSide();
@@ -4473,9 +4587,17 @@ function render(){
       ${BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
     <div class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div id="view"></div>`;
+  if(s.id==='bn') {
+    const bondingTab = document.createElement('button');
+    bondingTab.type = 'button';
+    bondingTab.className = tab==='bonding' ? 'tab active' : 'tab';
+    bondingTab.dataset.t = 'bonding';
+    bondingTab.textContent = 'Moleküle';
+    $('#main .tabs').children[1].after(bondingTab);
+  }
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
   const v = $('#view'), rk = cur+'|'+tab+'|'+exOpen; if(rk!==renderKey){ v.classList.add('enter'); renderKey = rk; }
-  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes})[tab](v, s);
+  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes, bonding:viewBonding})[tab](v, s);
   // Breite Tabellen scrollen in ihrem Kasten statt die ganze Seite zu verbreitern
   if(tab==='theory' || tab==='kn') v.querySelectorAll('table').forEach(t => { if(!t.closest('.tablewrap')){ const w = document.createElement('div'); w.className = 'tablewrap'; t.replaceWith(w); w.appendChild(t); } });
 }
@@ -8804,6 +8926,10 @@ if(/^https?:$/.test(location.protocol)){
 registerFRA();
 registerBN();
 registerM3();
+if(location.hash==='#molekuele') {
+  cur = 'bn';
+  tab = 'bonding';
+}
 render();
 </script>
 </body>
