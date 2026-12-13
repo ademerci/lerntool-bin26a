@@ -500,6 +500,20 @@ svg circle.cp,svg circle.cn{stroke:rgba(0,0,0,.28);stroke-width:.6}
 .m2xbar .btn{margin-left:auto}
 @media (max-width:760px){.m2xbar{top:calc(53px + var(--s2));padding:var(--s2) var(--s3);flex-wrap:nowrap;gap:var(--s2)}.m2xbar #m2xCnt{font-size:var(--t-xs)}}
 
+/* ---------- Chemie III: Molekül-Trainer ---------- */
+.molsvg{display:block;width:100%;max-width:340px;height:auto;margin:var(--s3) auto;color:var(--ink)}
+.molsvg line{stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.molsvg line.lp{stroke-width:2.2}
+.molsvg text{fill:currentColor;font:700 20px/1 var(--f-ui);text-anchor:middle;dominant-baseline:central}
+.molsvg.skel{max-width:300px}
+.molsvg.skel line{stroke-width:3}
+.molq{display:grid;gap:var(--s1);margin:var(--s3) 0}
+.molq label{display:grid;gap:var(--s1);font-weight:600}
+.molq input,.molq select{max-width:260px}
+.molq .fb{margin:0 0 var(--s2)}
+.molpick{flex-wrap:wrap}
+.molsol{border-top:1px solid var(--line);margin-top:var(--s3);padding-top:var(--s2)}
+
 /* ---------- Streak, Rangliste, Duell ---------- */
 .actrow{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
 .actflame{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center;color:var(--line-strong)}
@@ -1110,7 +1124,7 @@ const QUIZ = [
 ];
 function quizPool(){
   if(cur==='bz') return FRA_QUIZ;
-  if(cur==='bn') return BN_QUIZ;
+  if(cur==='bn') return BN2_QUIZ;
   if(cur==='m3') return M3_QUIZ;
   if(cur==='bg') return BG_QUIZ;
   if(cur==='bw') return K2_QUIZ;
@@ -3068,7 +3082,284 @@ function m2xResult(v){
   $('#m2xNew').onclick = () => { M2X = null; viewM2Exam(v); window.scrollTo(0,0); };
   $('#m2xTh').onclick = () => { tab = 'theory'; store.set('tab',tab); render(); window.scrollTo(0,0); };
 }
-const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBonding, bg:bankBG};
+/* ---------- Chemie III: Elektronenpaarbindung, Moleküle, Isomere ---------- */
+// Ersetzt die Lerneinheit, die ChatGPT am 13.12. eingebaut hat; Stoff übernommen, neu geschrieben und erweitert. Chemie II bleibt unter Theorie, Übungen und Labor.
+const BN2 = {
+  chapter:'Chemie III: Elektronenpaarbindung, Lewis-Formeln, Isomere, EPA-Modell',
+  goals:[
+    {t:'Elektronenpaarbindung und Bindungsenergie',
+     z:'Sie können erklären, wie eine Elektronenpaarbindung entsteht und was beim Bilden und Trennen einer Bindung mit der Energie passiert.',
+     h:'<p>Bei der <b>Elektronenpaarbindung</b> (kovalente Bindung, Atombindung) <b>teilen</b> zwei Nichtmetall-Atome Elektronen. Ein gemeinsames Elektronenpaar wird von <b>beiden Atomkernen</b> angezogen und hält die Atome zusammen.</p><table><tr><th>gemeinsame Paare</th><th>Bindung</th><th>Beispiel</th></tr><tr><td>1</td><td>Einfachbindung –</td><td>H–H, H–Cl</td></tr><tr><td>2</td><td>Doppelbindung =</td><td>O=O, O=C=O</td></tr><tr><td>3</td><td>Dreifachbindung ≡</td><td>N≡N, H–C≡N</td></tr></table><p><b>Energie:</b> Beim <b>Bilden</b> einer Bindung wird Energie <b>frei</b>. Zum <b>Trennen</b> muss man dieselbe Energie <b>zuführen</b>. Diese Energie heisst <b>Bindungsenergie</b>. Je mehr gemeinsame Paare, desto stärker und kürzer die Bindung (N≡N ist sehr stabil).</p><p>Merksatz: <b>Bilden = Energie raus, Trennen = Energie rein.</b></p>',
+     q:'Wie entsteht eine Elektronenpaarbindung, und was passiert dabei mit der Energie?',
+     m:'Zwei Nichtmetall-Atome teilen ein oder mehrere Elektronenpaare, die von beiden Atomkernen angezogen werden. Beim Bilden der Bindung wird Energie frei. Um die Bindung wieder zu trennen, muss man die Bindungsenergie zuführen.'},
+    {t:'Element- und Verbindungsmoleküle',
+     z:'Sie können Element- und Verbindungsmoleküle unterscheiden und die Eigenschaften molekularer Stoffe nennen.',
+     h:'<table><tr><th>Elementmolekül</th><th>Verbindungsmolekül</th></tr><tr><td>nur Atome <b>eines</b> Elements</td><td>Atome von <b>mindestens zwei</b> Elementen</td></tr><tr><td>H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂, P₄, S₈</td><td>H₂O, CO₂, NH₃, CH₄, HCl</td></tr></table><p><b>Die 7 zweiatomigen Elemente</b> merkst du dir mit: <b>H</b>ans <b>N</b>immt <b>O</b>ft <b>F</b>reitags <b>Cl</b>aras <b>Br</b>ot <b>I</b>n (H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂).</p><p><b>Edelgase</b> bilden kaum Moleküle: Ihre Valenzschale ist schon voll (He 2, sonst 8 Elektronen).</p><p><b>Molekulare Stoffe</b> leiten Strom meist <b>schlecht</b> (keine frei beweglichen Ladungen) und haben oft tiefe Schmelz- und Siedepunkte, weil zwischen den Molekülen nur schwache Kräfte wirken.</p>',
+     q:'Was ist der Unterschied zwischen einem Element- und einem Verbindungsmolekül? Nenne je zwei Beispiele.',
+     m:'Ein Elementmolekül besteht nur aus Atomen eines Elements, z. B. O₂ und N₂. Ein Verbindungsmolekül enthält Atome von mindestens zwei Elementen, z. B. H₂O und CO₂.'},
+    {t:'Lewis-Formeln und Oktettregel',
+     z:'Sie können für einfache Moleküle die Lewis-Formel mit bindenden und freien Elektronenpaaren zeichnen.',
+     h:'<p><b>Valenzelektronen</b> = Hauptgruppen-Nummer: H 1, C 4, N 5, O 6, Cl / F / Br / I 7.</p><p><b>Bindigkeit</b> (wie viele Bindungen ein Atom macht): <b>H 1, O 2, N 3, C 4, Halogene 1.</b> Eselsbrücke: <b>HONC 1-2-3-4.</b></p><h4>Rezept in 4 Schritten</h4><ol><li><b>Valenzelektronen zählen</b> und durch 2 teilen = Anzahl Elektronenpaare.<br><i>H₂O: 1 + 1 + 6 = 8 → 4 Paare</i></li><li><b>Gerüst mit Einfachbindungen</b>: Das Atom mit den meisten Bindungen in die Mitte, H immer aussen.<br><i>H–O–H: 2 Paare verbraucht</i></li><li><b>Freie Paare verteilen</b>, zuerst an den Aussenatomen (H bekommt nie welche).<br><i>2 Paare übrig → beide an O</i></li><li><b>Oktett prüfen</b>: Jedes Atom (ausser H) soll 8 Elektronen haben, H 2. Fehlt dem Zentralatom etwas, freie Paare der Nachbarn zu <b>Doppel- oder Dreifachbindungen</b> umklappen.<br><i>CO₂: O=C=O</i></li></ol><p>Beim Zählen gehören die <b>Bindungspaare beiden Atomen</b>, die freien Paare nur dem eigenen Atom.</p><p>Typisch: <b>O</b> hat 2 Bindungen + 2 freie Paare, <b>N</b> 3 + 1, <b>C</b> 4 + 0, <b>Cl</b> 1 + 3.</p><p>Probier es im Tab <b>Molekül-Trainer</b> aus.</p>',
+     q:'Zeichne die Lewis-Formel von NH₃ und erkläre dein Vorgehen.',
+     m:'N hat 5 und jedes H 1 Valenzelektron, zusammen 8, also 4 Elektronenpaare. N kommt in die Mitte und bildet drei Einfachbindungen zu den H. Das vierte Paar bleibt als freies Paar am N. So hat N acht Elektronen und jedes H zwei.'},
+    {t:'Summen-, Gruppen- und Skelettformel',
+     z:'Sie können Summen-, Gruppen- und Skelettformeln lesen und ineinander umwandeln.',
+     h:'<table><tr><th>Formel</th><th>zeigt</th><th>Butan</th></tr><tr><td><b>Summenformel</b></td><td>nur wie viele Atome</td><td>C₄H₁₀</td></tr><tr><td><b>Gruppenformel</b> (Halbstruktur)</td><td>die Atomgruppen und ihre Reihenfolge</td><td>CH₃–CH₂–CH₂–CH₃</td></tr><tr><td><b>Skelettformel</b></td><td>nur das Kohlenstoff-Gerüst als Zickzack</td><td>Zickzack mit 3 Strichen</td></tr></table><h4>Skelettformel lesen</h4><ul><li>Jede <b>Ecke</b> und jedes <b>Ende</b> ohne Buchstaben ist ein <b>C-Atom</b>.</li><li>Die <b>H am C</b> werden nicht gezeichnet. Rechne: <b>H = 4 − Anzahl Striche</b> am C.</li><li>Andere Atome (O, N, Cl) und ihre H werden <b>ausgeschrieben</b>, z. B. OH.</li></ul><p>Kontrolle bei Alkanen (nur Einfachbindungen, nur C und H): <b>CₙH₂ₙ₊₂</b>. Butan: n = 4 → C₄H₁₀.</p><p>Üben im Tab <b>Molekül-Trainer</b>, Teil Skelettformeln.</p>',
+     q:'Wie liest du eine Skelettformel? Wie viele H hat ein C-Atom am Ende einer Kette?',
+     m:'Jede Ecke und jedes Ende ohne Buchstaben ist ein C-Atom. Die H-Atome werden nicht gezeichnet: Jedes C hat insgesamt vier Bindungen, also H = 4 minus Anzahl Striche. Ein C am Kettenende hat einen Strich und damit drei H (CH₃).'},
+    {t:'Konstitutionsisomere',
+     z:'Sie können Konstitutionsisomere erkennen und zu einer Summenformel verschiedene Isomere zeichnen.',
+     h:'<p><b>Konstitutionsisomere</b> haben <b>dieselbe Summenformel</b>, aber die Atome sind <b>anders verknüpft</b>. Deshalb sind es verschiedene Stoffe mit verschiedenen Eigenschaften.</p><table><tr><th>Summenformel</th><th>Isomer 1</th><th>Isomer 2</th></tr><tr><td>C₄H₁₀</td><td>Butan: CH₃–CH₂–CH₂–CH₃ (Kette)</td><td>2-Methylpropan: CH₃–CH(CH₃)–CH₃ (verzweigt)</td></tr><tr><td>C₂H₆O</td><td>Ethanol: CH₃–CH₂–OH (Alkohol)</td><td>Dimethylether: CH₃–O–CH₃</td></tr></table><p><b>Achtung Falle:</b> Ein Molekül <b>drehen, spiegeln oder die Kette knicken</b> ergibt <b>kein</b> neues Isomer. Prüfe immer die <b>längste Kette</b> und <b>wo die Verzweigung sitzt</b>.</p><p>Anzahl Isomere: C₄H₁₀ hat 2, C₅H₁₂ hat 3 (Pentan, 2-Methylbutan, 2,2-Dimethylpropan).</p>',
+     q:'Was sind Konstitutionsisomere? Zeichne die beiden Isomere von C₄H₁₀ als Gruppenformel.',
+     m:'Konstitutionsisomere haben dieselbe Summenformel, aber eine andere Verknüpfung der Atome. Zu C₄H₁₀ gehören Butan CH₃–CH₂–CH₂–CH₃ und das verzweigte 2-Methylpropan CH₃–CH(CH₃)–CH₃.'},
+    {t:'Molekülgeometrie mit dem EPA-Modell',
+     z:'Sie können mit dem EPA-Modell die räumliche Form einfacher Moleküle vorhersagen.',
+     h:'<p><b>EPA-Modell</b> (Elektronenpaar-Abstossung): Die Elektronenbereiche um das Zentralatom <b>stossen sich ab</b> und gehen so weit wie möglich auseinander.</p><p><b>Zählen:</b> Jede Bindung zählt als <b>1 Bereich</b>, egal ob Einfach-, Doppel- oder Dreifachbindung. Jedes <b>freie Paar</b> zählt auch als 1 Bereich.</p><table><tr><th>Bereiche</th><th>davon freie Paare</th><th>Form</th><th>Winkel</th><th>Beispiel</th></tr><tr><td>2</td><td>0</td><td><b>linear</b></td><td>180°</td><td>CO₂, HCN</td></tr><tr><td>3</td><td>0</td><td><b>trigonal-planar</b></td><td>120°</td><td>H₂C=O</td></tr><tr><td>4</td><td>0</td><td><b>tetraedrisch</b></td><td>109.5°</td><td>CH₄</td></tr><tr><td>4</td><td>1</td><td><b>trigonal-pyramidal</b></td><td>≈107°</td><td>NH₃</td></tr><tr><td>4</td><td>2</td><td><b>gewinkelt</b></td><td>≈105°</td><td>H₂O</td></tr></table><p>Die freien Paare sieht man in der Form nicht, sie drücken aber die Bindungen zusammen. Darum ist H₂O <b>gewinkelt</b> und nicht linear, obwohl die Lewis-Formel oft gerade gezeichnet wird.</p><p>Zweiatomige Moleküle (H₂, HCl, N₂) sind immer <b>linear</b>.</p>',
+     q:'Erkläre mit dem EPA-Modell, warum H₂O gewinkelt und CO₂ linear ist.',
+     m:'Um das O in H₂O liegen vier Elektronenbereiche: zwei Bindungen und zwei freie Paare. Sie richten sich tetraedrisch aus; weil nur die Atome zählen, ist das Molekül gewinkelt. Um das C in CO₂ liegen nur zwei Bereiche (zwei Doppelbindungen, keine freien Paare). Sie stehen sich gegenüber, darum ist CO₂ linear.'}
+  ],
+  cards:[
+    ['Elektronenpaarbindung','Zwei Nichtmetall-Atome teilen Elektronenpaare, die beide Kerne anziehen'],
+    ['Bindungsenergie','Energie, die man zum Trennen einer Bindung braucht; beim Bilden wird sie frei'],
+    ['Einfach-, Doppel-, Dreifachbindung','1, 2 oder 3 gemeinsame Elektronenpaare'],
+    ['Elementmolekül','Moleküle aus Atomen nur eines Elements, z. B. O₂, N₂'],
+    ['Verbindungsmolekül','Moleküle aus mindestens zwei Elementen, z. B. H₂O, CO₂'],
+    ['Zweiatomige Elemente','H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂'],
+    ['Valenzelektronen','Elektronen der äussersten Schale; = Hauptgruppen-Nummer'],
+    ['Bindigkeit H, O, N, C','H 1, O 2, N 3, C 4 (HONC 1-2-3-4)'],
+    ['Oktettregel','Atome streben 8 Valenzelektronen an (H: 2)'],
+    ['Freies Elektronenpaar','Elektronenpaar, das nur zu einem Atom gehört und nicht bindet'],
+    ['Lewis-Formel','Strukturformel mit allen bindenden und freien Elektronenpaaren als Striche'],
+    ['Summenformel','Zeigt nur die Anzahl Atome, z. B. C₄H₁₀'],
+    ['Gruppenformel','Zeigt die Atomgruppen in Reihenfolge, z. B. CH₃–CH₂–CH₃'],
+    ['Skelettformel','Nur das C-Gerüst als Zickzack; jede Ecke und jedes Ende ist ein C'],
+    ['H an einem C in der Skelettformel','H = 4 − Anzahl Striche am C'],
+    ['Alkan-Formel','CₙH₂ₙ₊₂'],
+    ['Konstitutionsisomere','Gleiche Summenformel, andere Verknüpfung der Atome'],
+    ['Isomere von C₄H₁₀','Butan und 2-Methylpropan'],
+    ['Isomere von C₂H₆O','Ethanol und Dimethylether'],
+    ['EPA-Modell','Elektronenbereiche um das Zentralatom stossen sich ab und gehen möglichst weit auseinander'],
+    ['Linear','2 Bereiche, 180°, z. B. CO₂'],
+    ['Trigonal-planar','3 Bereiche, 120°, z. B. H₂C=O'],
+    ['Tetraedrisch','4 Bindungen, 109.5°, z. B. CH₄'],
+    ['Trigonal-pyramidal','3 Bindungen + 1 freies Paar, z. B. NH₃'],
+    ['Gewinkelt','2 Bindungen + 2 freie Paare, z. B. H₂O']
+  ]
+};
+// [Lernziel, Frage, Antworten (die erste ist richtig), Erklärung]
+const BN2_Q = [
+  [0,'Was hält zwei Atome in einer Elektronenpaarbindung zusammen?',['Ein gemeinsames Elektronenpaar, das von beiden Kernen angezogen wird','Die Anziehung zwischen positiven und negativen Ionen','Ein Elektronengas aus frei beweglichen Elektronen','Die Abstossung der Atomkerne'],'Ionen gibt es bei der Ionenbindung, das Elektronengas bei Metallen.'],
+  [0,'Was passiert beim Trennen einer Bindung?',['Energie muss zugeführt werden','Energie wird frei','Es gibt keinen Energieumsatz','Es entstehen Ionen'],'Bilden = Energie frei, Trennen = Energie zuführen.'],
+  [0,'Wie viele Elektronen teilen sich die Atome in N≡N?',['6','3','2','8'],'Drei gemeinsame Paare = 6 Elektronen.'],
+  [0,'Welche Bindung ist am stärksten?',['N≡N','N–N','N=N','Alle gleich'],'Je mehr gemeinsame Paare, desto stärker.'],
+  [0,'Zwischen welchen Atomen bildet sich typisch eine Elektronenpaarbindung?',['Zwischen Nichtmetall-Atomen','Zwischen Metall und Nichtmetall','Zwischen Metall-Atomen','Zwischen Edelgas-Atomen'],''],
+  [1,'Welches ist ein Elementmolekül?',['O₂','CO₂','H₂O','NH₃'],''],
+  [1,'Welches ist ein Verbindungsmolekül?',['HCl','Cl₂','N₂','S₈'],''],
+  [1,'Welches Element kommt NICHT als zweiatomiges Molekül vor?',['Neon','Stickstoff','Chlor','Iod'],'Edelgase haben schon eine volle Schale.'],
+  [1,'Warum leiten molekulare Stoffe Strom meist schlecht?',['Sie haben keine frei beweglichen Ladungsträger','Sie haben zu viele Elektronen','Sie sind immer gasförmig','Weil sie Ionengitter bilden'],''],
+  [1,'Warum gehen Edelgase kaum Bindungen ein?',['Ihre Valenzschale ist schon voll','Sie haben keine Elektronen','Sie sind Metalle','Sie haben nur ein Valenzelektron'],''],
+  [2,'Wie viele Valenzelektronen hat ein O-Atom?',['6','2','8','4'],'O steht in der 6. Hauptgruppe.'],
+  [2,'Wie viele Bindungen bildet ein N-Atom normalerweise?',['3','1','2','4'],'HONC: H 1, O 2, N 3, C 4.'],
+  [2,'Wie viele freie Elektronenpaare hat das O-Atom in H₂O?',['2','1','0','3'],''],
+  [2,'Wie viele freie Elektronenpaare hat das N-Atom in NH₃?',['1','0','2','3'],''],
+  [2,'Wie viele Valenzelektronen hat CO₂ insgesamt?',['16','12','10','18'],'C 4 + O 6 + O 6 = 16.'],
+  [2,'Welche Lewis-Formel hat CO₂?',['O=C=O mit je 2 freien Paaren an den O','O–C–O ohne freie Paare','C=O=O','O≡C–O'],'So haben C und beide O je 8 Elektronen.'],
+  [2,'Wie viele Elektronen braucht ein H-Atom in einer Bindung?',['2 (wie Helium)','8','1','4'],'Die erste Schale ist mit 2 Elektronen voll.'],
+  [2,'Wie viele freie Paare hat Cl in H–Cl?',['3','1','2','0'],'Cl hat 7 Valenzelektronen: 1 Paar bindet, 3 bleiben frei.'],
+  [2,'Was ist richtig für N₂?',['N≡N mit je einem freien Paar','N=N mit je zwei freien Paaren','N–N ohne freie Paare','N≡N ohne freie Paare'],''],
+  [2,'Wie viele freie Paare hat jedes O in O=O?',['2','1','3','0'],''],
+  [3,'Welche Summenformel gehört zu CH₃–CH₂–CH₂–OH?',['C₃H₈O','C₃H₇O','C₄H₁₀O','C₃H₆O'],'3 C, 8 H (eines davon im OH), 1 O.'],
+  [3,'Was bedeutet eine unbeschriftete Ecke in einer Skelettformel?',['Ein C-Atom','Ein H-Atom','Ein freies Elektronenpaar','Ein O-Atom'],''],
+  [3,'Wie viele C-Atome hat eine unverzweigte Zickzack-Linie aus 3 Strichen?',['4','3','2','5'],'Zwei Enden + zwei Knicke = 4 C.'],
+  [3,'Wie viele H hat ein C-Atom, von dem in der Skelettformel 2 Striche ausgehen?',['2','1','3','4'],'H = 4 − 2 = 2.'],
+  [3,'Welche Summenformel hat Pentan (unverzweigt, 5 C)?',['C₅H₁₂','C₅H₁₀','C₅H₁₁','C₅H₁₄'],'CₙH₂ₙ₊₂.'],
+  [3,'Welche Formel zeigt nur die Anzahl der Atome?',['Summenformel','Gruppenformel','Skelettformel','Lewis-Formel'],''],
+  [4,'Was sind CH₃CH₂OH und CH₃OCH₃?',['Konstitutionsisomere','Dasselbe Molekül','Elementmoleküle','Ionenverbindungen'],'Beide C₂H₆O, aber O anders gebunden.'],
+  [4,'Welche Gruppenformel gehört zum verzweigten Isomer von Butan?',['CH₃–CH(CH₃)–CH₃','CH₃–CH₂–CH₂–CH₃','CH₃–CH₂–CH₃','CH₂=CH–CH₂–CH₃'],'2-Methylpropan, ebenfalls C₄H₁₀.'],
+  [4,'Wie viele Konstitutionsisomere hat C₄H₁₀?',['2','1','3','4'],''],
+  [4,'Wie viele Konstitutionsisomere hat C₅H₁₂?',['3','2','4','5'],'Pentan, 2-Methylbutan, 2,2-Dimethylpropan.'],
+  [4,'Du drehst die Skelettformel von Butan um 180°. Was erhältst du?',['Dasselbe Molekül','Ein neues Isomer','2-Methylpropan','Propan'],'Drehen oder Spiegeln ändert die Verknüpfung nicht.'],
+  [4,'Was haben Konstitutionsisomere gemeinsam?',['Die Summenformel','Die Gruppenformel','Den Siedepunkt','Die Skelettformel'],''],
+  [5,'Welche Form hat CH₄?',['Tetraedrisch','Trigonal-planar','Gewinkelt','Linear'],'4 Bindungen, keine freien Paare.'],
+  [5,'Welche Form hat NH₃?',['Trigonal-pyramidal','Trigonal-planar','Tetraedrisch','Gewinkelt'],'3 Bindungen + 1 freies Paar.'],
+  [5,'Welche Form hat H₂O?',['Gewinkelt','Linear','Trigonal-planar','Tetraedrisch'],'2 Bindungen + 2 freie Paare.'],
+  [5,'Welche Form hat CO₂?',['Linear','Gewinkelt','Trigonal-planar','Tetraedrisch'],'2 Bereiche (zwei Doppelbindungen) liegen sich gegenüber.'],
+  [5,'Welche Form hat das C-Atom in H₂C=O?',['Trigonal-planar','Tetraedrisch','Linear','Trigonal-pyramidal'],'3 Bereiche: 2 C–H und 1 C=O.'],
+  [5,'Wie zählt eine Doppelbindung im EPA-Modell?',['Als 1 Elektronenbereich','Als 2 Bereiche','Als 4 Bereiche','Gar nicht'],''],
+  [5,'Wie gross ist der Winkel im Tetraeder (CH₄)?',['109.5°','90°','120°','180°'],''],
+  [5,'Warum ist H₂O nicht linear?',['Die zwei freien Paare am O drücken die Bindungen zusammen','Weil H zwei Bindungen hat','Weil O eine Doppelbindung hat','H₂O ist linear'],''],
+  [5,'Welche Form hat HCN?',['Linear','Gewinkelt','Trigonal-planar','Tetraedrisch'],'Am C: 1 Einfach- und 1 Dreifachbindung = 2 Bereiche.']
+];
+const BN2_QUIZ = BN2_Q.map(r => ({q:r[1], a:r[2], x:r[3]}));
+function bankBN2(){
+  const B = [], T = g => 'Moleküle: ' + BN2.goals[g].t;
+  BN2_Q.forEach((r,i) => B.push({topic:T(r[0]), key:'b2q'+i, make:() => mcQ({q:r[1], a:r[2], x:r[3]})}));
+  const C = []; addCardQs(C, BN2.cards, 'Moleküle: Begriffe'); C.forEach(x => { x.key = 'b2' + x.key; B.push(x); });
+  MOL.forEach((m,i) => B.push({topic:T(5), key:'b2g'+i, make:() => ({kind:'select', prompt:`Welche Form hat <b>${m.f}</b> (um ${m.center ? m.center : 'die Bindung'})?`, opts:GEOS, ans:m.geo, x:m.why})}));
+  SKEL.forEach((k,i) => B.push({topic:T(3), key:'b2s'+i, make:() => mcQ({q:'Welche Summenformel hat ' + k.name + ' (' + k.grp + ')?', a:[skelFormula(k)].concat(skelWrong(k)), x:'C zählen, dann H = 4 − Striche pro C.'})}));
+  return {topics:BN2.goals.map((g,i) => T(i)).concat(['Moleküle: Begriffe']), bank:B};
+}
+
+/* ---- Molekül-Trainer: Lewis-Formeln und EPA ---- */
+const GEOS = ['linear','gewinkelt','trigonal-planar','trigonal-pyramidal','tetraedrisch'];
+const VAL = {H:1, C:4, N:5, O:6, F:7, Cl:7};
+// a: Atome [Symbol, x, y, Winkel der freien Paare in Grad (0 = rechts, 90 = unten)], b: Bindungen [a, b, Ordnung]
+const MOL = [
+  {id:'h2', f:'H₂', n:'Wasserstoff', a:[['H',0,0,[]],['H',1,0,[]]], b:[[0,1,1]], center:'', geo:'linear', why:'Zweiatomige Moleküle sind immer linear.'},
+  {id:'hcl', f:'HCl', n:'Chlorwasserstoff', a:[['H',0,0,[]],['Cl',1,0,[0,-90,90]]], b:[[0,1,1]], center:'', geo:'linear', why:'Zweiatomig, also linear. Cl hat 3 freie Paare.'},
+  {id:'cl2', f:'Cl₂', n:'Chlor', a:[['Cl',0,0,[180,-90,90]],['Cl',1,0,[0,-90,90]]], b:[[0,1,1]], center:'', geo:'linear', why:'Zweiatomig, also linear. Jedes Cl: 1 Bindung + 3 freie Paare = 8 Elektronen.'},
+  {id:'o2', f:'O₂', n:'Sauerstoff', a:[['O',0,0,[-135,135]],['O',1,0,[-45,45]]], b:[[0,1,2]], center:'', geo:'linear', why:'Zweiatomig. Mit einer Einfachbindung hätte jedes O nur 7 Elektronen, deshalb Doppelbindung.'},
+  {id:'n2', f:'N₂', n:'Stickstoff', a:[['N',0,0,[180]],['N',1,0,[0]]], b:[[0,1,3]], center:'', geo:'linear', why:'Zweiatomig. Erst mit der Dreifachbindung hat jedes N 8 Elektronen.'},
+  {id:'h2o', f:'H₂O', n:'Wasser', a:[['O',0,0,[-135,-45]],['H',-.8,.6,[]],['H',.8,.6,[]]], b:[[0,1,1],[0,2,1]], center:'O', geo:'gewinkelt', why:'Am O: 2 Bindungen + 2 freie Paare = 4 Bereiche, davon 2 Paare unsichtbar → gewinkelt.'},
+  {id:'nh3', f:'NH₃', n:'Ammoniak', a:[['N',0,0,[-90]],['H',-1,0,[]],['H',1,0,[]],['H',0,1,[]]], b:[[0,1,1],[0,2,1],[0,3,1]], center:'N', geo:'trigonal-pyramidal', why:'Am N: 3 Bindungen + 1 freies Paar = 4 Bereiche → trigonal-pyramidal.'},
+  {id:'ch4', f:'CH₄', n:'Methan', a:[['C',0,0,[]],['H',-1,0,[]],['H',1,0,[]],['H',0,-1,[]],['H',0,1,[]]], b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]], center:'C', geo:'tetraedrisch', why:'Am C: 4 Bindungen, keine freien Paare → tetraedrisch.'},
+  {id:'co2', f:'CO₂', n:'Kohlenstoffdioxid', a:[['O',-1,0,[-135,135]],['C',0,0,[]],['O',1,0,[-45,45]]], b:[[0,1,2],[1,2,2]], center:'C', geo:'linear', why:'Am C: 2 Doppelbindungen = 2 Bereiche → linear.'},
+  {id:'hcn', f:'HCN', n:'Cyanwasserstoff (Blausäure)', a:[['H',-1,0,[]],['C',0,0,[]],['N',1,0,[0]]], b:[[0,1,1],[1,2,3]], center:'C', geo:'linear', why:'Am C: 1 Einfach- und 1 Dreifachbindung = 2 Bereiche → linear.'},
+  {id:'ch2o', f:'H₂CO', n:'Methanal (Formaldehyd)', a:[['C',0,0,[]],['O',0,-1,[-135,-45]],['H',-.9,.6,[]],['H',.9,.6,[]]], b:[[0,1,2],[0,2,1],[0,3,1]], center:'C', geo:'trigonal-planar', why:'Am C: 2 Einfachbindungen + 1 Doppelbindung = 3 Bereiche → trigonal-planar.'},
+  {id:'h2o2', f:'H₂O₂', n:'Wasserstoffperoxid', a:[['H',-1,.6,[]],['O',-.4,0,[-90,180]],['O',.4,0,[-90,0]],['H',1,.6,[]]], b:[[0,1,1],[1,2,1],[2,3,1]], center:'O', geo:'gewinkelt', why:'An jedem O: 2 Bindungen + 2 freie Paare → gewinkelt.'}
+];
+const molStats = m => { const bp = m.b.reduce((s,b) => s + b[2], 0), lp = m.a.reduce((s,a) => s + a[3].length, 0); return {ve:m.a.reduce((s,a) => s + VAL[a[0]], 0), bp, lp}; };
+function molSvg(m){
+  const S = 58, P = 34, xs = m.a.map(a => a[1]), ys = m.a.map(a => a[2]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const W = (Math.max(...xs) - x0)*S + 2*P + 30, H = (Math.max(...ys) - y0)*S + 2*P + 30;
+  const X = a => (a[1]-x0)*S + P + 15, Y = a => (a[2]-y0)*S + P + 15;
+  let out = '';
+  m.b.forEach(([i,j,o]) => { const A = m.a[i], B = m.a[j], dx = X(B)-X(A), dy = Y(B)-Y(A), L = Math.hypot(dx,dy), ux = dx/L, uy = dy/L, nx = -uy, ny = ux, r = 14;
+    for(let k=0; k<o; k++){ const off = (k - (o-1)/2)*6; out += `<line x1="${(X(A)+ux*r+nx*off).toFixed(1)}" y1="${(Y(A)+uy*r+ny*off).toFixed(1)}" x2="${(X(B)-ux*r+nx*off).toFixed(1)}" y2="${(Y(B)-uy*r+ny*off).toFixed(1)}"/>`; } });
+  m.a.forEach(a => { a[3].forEach(d => { const t = d*Math.PI/180, cx = X(a) + Math.cos(t)*17, cy = Y(a) + Math.sin(t)*17, tx = -Math.sin(t)*7, ty = Math.cos(t)*7;
+      out += `<line class="lp" x1="${(cx-tx).toFixed(1)}" y1="${(cy-ty).toFixed(1)}" x2="${(cx+tx).toFixed(1)}" y2="${(cy+ty).toFixed(1)}"/>`; });
+    out += `<text x="${X(a).toFixed(1)}" y="${Y(a).toFixed(1)}">${a[0]}</text>`; });
+  return `<svg class="molsvg" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Lewis-Formel von ${m.f}">${out}</svg>`;
+}
+
+/* ---- Skelettformeln ---- */
+// p: Punkte [x, y, Beschriftung oder ''], e: Striche [a, b]
+const SKEL = [
+  {id:'propan', name:'Propan', grp:'CH₃–CH₂–CH₃', p:[[0,1,''],[1,0,''],[2,1,'']], e:[[0,1],[1,2]]},
+  {id:'butan', name:'Butan', grp:'CH₃–CH₂–CH₂–CH₃', p:[[0,1,''],[1,0,''],[2,1,''],[3,0,'']], e:[[0,1],[1,2],[2,3]]},
+  {id:'mprop', name:'2-Methylpropan', grp:'CH₃–CH(CH₃)–CH₃', p:[[0,1,''],[1,.4,''],[2,1,''],[1,-.7,'']], e:[[0,1],[1,2],[1,3]]},
+  {id:'pentan', name:'Pentan', grp:'CH₃–CH₂–CH₂–CH₂–CH₃', p:[[0,1,''],[1,0,''],[2,1,''],[3,0,''],[4,1,'']], e:[[0,1],[1,2],[2,3],[3,4]]},
+  {id:'mbut', name:'2-Methylbutan', grp:'CH₃–CH(CH₃)–CH₂–CH₃', p:[[0,1,''],[1,0,''],[2,1,''],[3,0,''],[1,-1.1,'']], e:[[0,1],[1,2],[2,3],[1,4]]},
+  {id:'dmprop', name:'2,2-Dimethylpropan', grp:'C(CH₃)₄', p:[[1,1,''],[0,1,''],[2,1,''],[1,0,''],[1,2,'']], e:[[0,1],[0,2],[0,3],[0,4]]},
+  {id:'ethanol', name:'Ethanol', grp:'CH₃–CH₂–OH', p:[[0,1,''],[1,0,''],[2,1,'OH']], e:[[0,1],[1,2]]},
+  {id:'propanol', name:'Propan-1-ol', grp:'CH₃–CH₂–CH₂–OH', p:[[0,1,''],[1,0,''],[2,1,''],[3,0,'OH']], e:[[0,1],[1,2],[2,3]]},
+  {id:'prop2ol', name:'Propan-2-ol', grp:'CH₃–CH(OH)–CH₃', p:[[0,1,''],[1,.4,''],[2,1,''],[1,-.7,'OH']], e:[[0,1],[1,2],[1,3]]},
+  {id:'dme', name:'Dimethylether', grp:'CH₃–O–CH₃', p:[[0,1,''],[1,0,'O'],[2,1,'']], e:[[0,1],[1,2]]}
+];
+const SUB = s => String(s).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+function skelCount(k){
+  const deg = k.p.map((_,i) => k.e.filter(e => e.includes(i)).length);
+  let C = 0, H = 0, O = 0;
+  k.p.forEach((p,i) => { if(!p[2]){ C++; H += 4 - deg[i]; } else if(p[2]==='OH'){ O++; H++; } else if(p[2]==='O'){ O++; } });
+  return {C, H, O};
+}
+function skelFormula(k){ const c = skelCount(k); return SUB('C' + c.C + 'H' + c.H + (c.O ? 'O' + (c.O > 1 ? c.O : '') : '')); }
+function skelWrong(k){ const c = skelCount(k), f = (C,H) => SUB('C' + C + 'H' + H + (c.O ? 'O' : ''));
+  return [f(c.C, c.H - 2), f(c.C, c.H + 2), f(c.C + 1, c.H)]; }
+const normF = s => String(s).replace(/[₀-₉]/g, d => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(d)]).replace(/\s/g,'').replace(/([A-Z][a-z]?)(?=[A-Z]|$)/g,'$11').toUpperCase();
+function skelSvg(k){
+  const S = 46, P = 24, xs = k.p.map(p => p[0]), ys = k.p.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const W = (Math.max(...xs)-x0)*S + 2*P + 20, H = (Math.max(...ys)-y0)*S + 2*P;
+  const X = p => (p[0]-x0)*S + P, Y = p => (p[1]-y0)*S + P;
+  let out = '';
+  k.e.forEach(([i,j]) => { const A = k.p[i], B = k.p[j], dx = X(B)-X(A), dy = Y(B)-Y(A), L = Math.hypot(dx,dy), ca = A[2] ? 12 : 0, cb = B[2] ? 12 : 0;
+    out += `<line x1="${(X(A)+dx/L*ca).toFixed(1)}" y1="${(Y(A)+dy/L*ca).toFixed(1)}" x2="${(X(B)-dx/L*cb).toFixed(1)}" y2="${(Y(B)-dy/L*cb).toFixed(1)}"/>`; });
+  k.p.forEach(p => { if(p[2]) out += `<text x="${X(p).toFixed(1)}" y="${Y(p).toFixed(1)}">${p[2]}</text>`; });
+  return `<svg class="molsvg skel" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Skelettformel">${out}</svg>`;
+}
+
+let MT = {mode:'lewis', i:0, show:false};
+function viewMolTrainer(v){
+  const done = store.get('bn2.mol', {}), sdone = store.get('bn2.sk', {});
+  const head = `<div class="card"><h3>Molekül-Trainer</h3><p class="muted">Wähle ein Molekül, rechne selbst und prüfe. Erst danach die Lösung anschauen.</p>
+    <div class="row"><button class="chip ${MT.mode==='lewis'?'on':''}" data-mm="lewis">Lewis und EPA (${MOL.filter(m => done[m.id]).length} / ${MOL.length})</button><button class="chip ${MT.mode==='skel'?'on':''}" data-mm="skel">Skelettformeln (${SKEL.filter(k => sdone[k.id]).length} / ${SKEL.length})</button></div></div>`;
+  if(MT.mode==='lewis'){
+    const m = MOL[MT.i], st = molStats(m);
+    v.innerHTML = head + `<div class="card"><div class="row molpick">${MOL.map((x,i) => `<button class="chip ${i===MT.i?'on':''}" data-mi="${i}">${x.f}${done[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
+      <h3 style="margin-top:var(--s3)">${m.f} <span class="muted" style="font-weight:500">${esc(m.n)}</span></h3>
+      <div class="molq">
+        <label>1. Valenzelektronen gesamt<input type="number" inputmode="numeric" id="mq1"></label><p class="fb" id="mf1"></p>
+        <label>2. Bindende Elektronenpaare (Bindungsstriche)<input type="number" inputmode="numeric" id="mq2"></label><p class="fb" id="mf2"></p>
+        <label>3. Freie Elektronenpaare gesamt<input type="number" inputmode="numeric" id="mq3"></label><p class="fb" id="mf3"></p>
+        <label>4. Form ${m.center ? 'um das Zentralatom ' + m.center : 'des Moleküls'}<select id="mq4"><option value="">wählen</option>${GEOS.map(g => `<option>${g}</option>`).join('')}</select></label><p class="fb" id="mf4"></p>
+      </div>
+      <div class="row"><button class="btn" id="mqCheck">Prüfen</button><button class="btn ghost" id="mqShow">${MT.show ? 'Lösung verbergen' : 'Lösung zeigen'}</button><button class="btn ghost" id="mqNext">Nächstes Molekül</button></div>
+      ${MT.show ? `<div class="molsol">${molSvg(m)}<p><b>Rechnung:</b> ${m.a.map(a => a[0]).join(' + ')} = ${m.a.map(a => VAL[a[0]]).join(' + ')} = <b>${st.ve}</b> Valenzelektronen = ${st.ve/2} Paare. Davon <b>${st.bp}</b> bindend und <b>${st.lp}</b> frei.</p><p><b>Form:</b> ${esc(m.why)}</p></div>` : ''}</div>`;
+    const set = (n, ok, msg) => { const inp = $('#mq'+n), f = $('#mf'+n); inp.classList.toggle('ok', ok); inp.classList.toggle('bad', !ok); f.className = 'fb ' + (ok ? 'ok' : 'bad'); f.textContent = msg; };
+    $('#mqCheck').onclick = () => {
+      const a = [+$('#mq1').value, +$('#mq2').value, +$('#mq3').value], g = $('#mq4').value;
+      const okA = [a[0]===st.ve, a[1]===st.bp, a[2]===st.lp], okG = g===m.geo;
+      set(1, okA[0], okA[0] ? 'Richtig.' : 'Zähle pro Atom: H 1, C 4, N 5, O 6, Cl 7.');
+      set(2, okA[1], okA[1] ? 'Richtig.' : 'Eine Doppelbindung zählt 2 Paare, eine Dreifachbindung 3.');
+      set(3, okA[2], okA[2] ? 'Richtig.' : 'Freie Paare = alle Paare (' + (st.ve/2) + ') minus bindende Paare.');
+      set(4, okG, okG ? 'Richtig.' : 'Zähle die Bereiche am Zentralatom: Bindungen (egal welche) + freie Paare.');
+      if(okA.every(Boolean) && okG){ const d = store.get('bn2.mol', {}); d[m.id] = 1; store.set('bn2.mol', d); }
+    };
+    $('#mqShow').onclick = () => { MT.show = !MT.show; viewMolTrainer(v); };
+    $('#mqNext').onclick = () => { MT.i = (MT.i + 1) % MOL.length; MT.show = false; viewMolTrainer(v); };
+    v.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { MT.i = +b.dataset.mi; MT.show = false; viewMolTrainer(v); });
+  } else {
+    const k = SKEL[MT.i % SKEL.length], c = skelCount(k);
+    v.innerHTML = head + `<div class="card"><div class="row molpick">${SKEL.map((x,i) => `<button class="chip ${i===MT.i % SKEL.length?'on':''}" data-si="${i}">${i+1}${sdone[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="molsol">${skelSvg(k)}</div>
+      <div class="molq">
+        <label>1. Wie viele C-Atome?<input type="number" inputmode="numeric" id="sq1"></label><p class="fb" id="sf1"></p>
+        <label>2. Wie viele H-Atome?<input type="number" inputmode="numeric" id="sq2"></label><p class="fb" id="sf2"></p>
+        <label>3. Summenformel (z. B. C4H10)<input type="text" id="sq3" autocomplete="off"></label><p class="fb" id="sf3"></p>
+      </div>
+      <div class="row"><button class="btn" id="sqCheck">Prüfen</button><button class="btn ghost" id="sqShow">${MT.show ? 'Lösung verbergen' : 'Lösung zeigen'}</button><button class="btn ghost" id="sqNext">Nächste Formel</button></div>
+      ${MT.show ? `<p><b>${esc(k.name)}</b>: Gruppenformel ${k.grp}, Summenformel <b>${skelFormula(k)}</b>. ${c.C} C (jede Ecke und jedes Ende)${c.O ? ', dazu ' + c.O + ' O' : ''}; H = 4 − Striche pro C${k.p.some(p => p[2]==='OH') ? ', plus das H im OH' : ''}.</p>` : ''}</div>`;
+    const set = (n, ok, msg) => { const inp = $('#sq'+n), f = $('#sf'+n); inp.classList.toggle('ok', ok); inp.classList.toggle('bad', !ok); f.className = 'fb ' + (ok ? 'ok' : 'bad'); f.textContent = msg; };
+    $('#sqCheck').onclick = () => {
+      const o1 = +$('#sq1').value===c.C, o2 = +$('#sq2').value===c.H, o3 = normF($('#sq3').value)===normF(skelFormula(k));
+      set(1, o1, o1 ? 'Richtig.' : 'Zähle jede Ecke und jedes Ende ohne Buchstaben.');
+      set(2, o2, o2 ? 'Richtig.' : 'Pro C: 4 minus Anzahl Striche. Ein Ende hat 3 H, ein Knick 2 H.' + (k.p.some(p => p[2]==='OH') ? ' Das H im OH nicht vergessen.' : ''));
+      set(3, o3, o3 ? 'Richtig.' : 'Schreibe C, dann H, dann O, z. B. C3H8O.');
+      if(o1 && o2 && o3){ const d = store.get('bn2.sk', {}); d[k.id] = 1; store.set('bn2.sk', d); }
+    };
+    $('#sqShow').onclick = () => { MT.show = !MT.show; viewMolTrainer(v); };
+    $('#sqNext').onclick = () => { MT.i = (MT.i % SKEL.length + 1) % SKEL.length; MT.show = false; viewMolTrainer(v); };
+    v.querySelectorAll('[data-si]').forEach(b => b.onclick = () => { MT.i = +b.dataset.si; MT.show = false; viewMolTrainer(v); });
+  }
+  v.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { MT = {mode:b.dataset.mm, i:0, show:false}; viewMolTrainer(v); });
+}
+
+function viewBN2Overview(v){
+  const g = store.get('bn2.goals',{}), date = store.get('bn2.date',''), n = BN2.goals.filter((_,i) => g[i]).length, d = examDays({id:'bn'});
+  const done = Object.keys(store.get('bn2.mol',{})).length + Object.keys(store.get('bn2.sk',{})).length;
+  const big = d===null ? '' : d>0 ? `<div class="big">${d}</div><div><h3 style="margin:0">Tag${d===1?'':'e'} bis zur Chemie-Prüfung</h3><p class="muted" style="margin:var(--s1) 0 0">${pDate(date).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>`
+    : d===0 ? '<div class="big">0</div><h3>Heute ist die Chemie-Prüfung. Viel Erfolg!</h3>' : '<div class="big">–</div><h3>Die Prüfung ist vorbei</h3>';
+  v.innerHTML = `<div class="card countdown">${big || '<div><h3 style="margin:0">Wann ist die Chemie-Prüfung?</h3><p class="muted" style="margin:var(--s1) 0 0">Trag das Datum ein, dann siehst du hier einen Countdown.</p></div>'}
+      <div class="row" style="margin-left:auto"><label class="muted" for="bn2date">Prüfungsdatum</label><input type="date" id="bn2date" value="${esc(date)}"></div></div>
+    <div class="card"><h3>${esc(BN2.chapter)}</h3><p class="muted">So lernst du am schnellsten:</p><ol>
+      <li><b>Theorie</b> (20 Min.): 6 Lernziele mit Rezepten und Tabellen.</li>
+      <li><b>Molekül-Trainer</b> (30 Min.): ${MOL.length} Moleküle selbst rechnen (Valenzelektronen, Paare, Form) und ${SKEL.length} Skelettformeln lesen. Bisher ${done} von ${MOL.length + SKEL.length} geschafft.</li>
+      <li><b>Übungen</b> (20 Min.): Quiz mit ${BN2_QUIZ.length} Fragen und Zeichenaufgaben auf Papier.</li>
+      <li><b>Probetest</b> und <b>Karteikarten</b> zum Schluss.</li></ol>
+      <div class="row"><button class="btn" data-go="mol">Molekül-Trainer</button><button class="btn ghost" data-go="theory">Theorie</button><button class="btn ghost" data-go="ex">Übungen</button><button class="btn ghost" data-go="test">Probetest</button></div>
+      <p class="muted" style="font-size:var(--t-xs)">Chemie II (Atombau, PSE, Radioaktivität) findest du weiterhin unter Theorie, Übungen und im Labor.</p></div>
+    <div class="card"><h3>Lernziele: Was kann ich schon?</h3><p class="muted">${n} von ${BN2.goals.length} abgehakt. Hake nur ab, was du in eigenen Worten erklären kannst.</p>
+      <div class="progress" style="margin-bottom:var(--s2)"><i style="width:${Math.round(n/BN2.goals.length*100)}%"></i></div>
+      ${BN2.goals.map((x,i) => `<label class="goal"><input type="checkbox" data-g="${i}" ${g[i]?'checked':''}><span><b>${i+1}.</b> ${esc(x.z)}</span></label>`).join('')}</div>`;
+  v.querySelectorAll('[data-g]').forEach(c => c.onchange = () => { const gg = store.get('bn2.goals',{}); gg[c.dataset.g] = c.checked; store.set('bn2.goals',gg); viewBN2Overview(v); renderSide(); });
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); });
+  $('#bn2date').onchange = ev => { store.set('bn2.date', ev.target.value); viewBN2Overview(v); renderSide(); };
+}
+function bn2ExCard(){
+  const draw = [
+    ['O₂ und N₂ als Lewis-Formeln','O=O mit je 2 freien Paaren. N≡N mit je 1 freien Paar. Jedes Atom hat 8 Elektronen, wenn du die bindenden Paare mitzählst.'],
+    ['HCN und H₂O₂ als Lewis-Formeln','H–C≡N mit 1 freien Paar am N. H–O–O–H mit je 2 freien Paaren an jedem O.'],
+    ['Die zwei Isomere von C₂H₆O','CH₃–CH₂–OH (Ethanol) und CH₃–O–CH₃ (Dimethylether). Jedes O hat 2 freie Paare.'],
+    ['Die zwei Isomere von C₄H₁₀ als Skelettformel','Butan: Zickzack mit 3 Strichen. 2-Methylpropan: 3 Striche gehen vom mittleren C weg.'],
+    ['CH₃–CH(OH)–CH₃ als Summen- und Skelettformel','C₃H₈O. Skelett: 2 Striche mit Knick, vom mittleren C ein Strich zu OH.'],
+    ['Die drei Isomere von C₅H₁₂','Pentan (Kette mit 5 C), 2-Methylbutan (4er-Kette, Ast am 2. C), 2,2-Dimethylpropan (ein C in der Mitte mit 4 CH₃).']
+  ];
+  return `<div class="card"><h3>Chemie III: Zeichnen auf Papier</h3><p class="muted">Zuerst selbst zeichnen, dann aufklappen und vergleichen. Der Schnelltest oben fragt nur Chemie III ab.</p>
+    ${draw.map((x,i) => `<details class="bgq"><summary><b>${i+1}.</b> ${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')}</div>
+    <div class="card"><h3>Chemie III: Prüfungsfragen in eigenen Worten</h3>
+    ${BN2.goals.map((x,i) => `<details class="bgq"><summary><b>${i+1}.</b> ${esc(x.q)}</summary><p>${esc(x.m)}</p></details>`).join('')}</div>`;
+}
+const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:() => { const a = bankBN2(), b = bankBN(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bg:bankBG};
 
 // Themen werden reihum gemischt, damit jedes gewählte Thema vorkommt
 function buildPTest(sid, n, topics){
@@ -3796,116 +4087,15 @@ function bankBN(){
   addCardQs(B, BN.cards, CH_T.b);
   return {topics:Object.values(CH_T), bank:B};
 }
-function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : s.id==='m2' ? 'm2.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
+function examDays(s){ const k = s.id==='bz' ? 'bz.date' : s.id==='bn' ? 'bn2.date' : s.id==='bg' ? 'bg.date' : s.id==='bw' ? 'bw.date' : s.id==='m2' ? 'm2.date' : null; const d = k && store.get(k, k==='bn.date' ? BN_EXAM : k==='bz.date' ? BZ_EXAM : k==='bw.date' ? K2_EXAM : ''); if(!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((pDate(d)-t)/86400000); }
 const goLab = sec => { LAB.sec = sec; tab = 'lab'; store.set('tab',tab); exOpen = null; render(); window.scrollTo(0,0); };
 const BN_EXAM = '2026-11-09';   // laut Teams, kann im Feld geändert werden
-const BONDING_QUESTIONS = [
-  ['Welches ist ein Elementmolekül?', ['O₂','CO₂','H₂O'], 'O₂ besteht ausschliesslich aus Sauerstoffatomen.'],
-  ['Was geschieht beim Brechen einer Bindung?', ['Energie wird aufgenommen.','Energie wird frei.','Es findet kein Energieumsatz statt.'], 'Das Trennen gebundener Atome kostet Energie. Bei der Bildung derselben Bindung wird Energie frei.'],
-  ['Wie viele Elektronen teilen die Atome in N≡N?', ['6','3','2'], 'Eine Dreifachbindung besteht aus drei gemeinsamen Elektronenpaaren.'],
-  ['Wie viele freie Elektronenpaare hat das O-Atom in H₂O?', ['2','1','0'], 'Zwei der sechs Valenzelektronen des O-Atoms steuern je eines zu einer Bindung bei. Vier bleiben als zwei freie Paare.'],
-  ['Welche Summenformel gehört zu CH₃–CH₂–CH₂–OH?', ['C₃H₈O','C₃H₇O','C₄H₁₀O'], 'Zähle drei C, acht H (eins davon in OH) und ein O.'],
-  ['Was sind CH₃CH₂OH und CH₃OCH₃?', ['Konstitutionsisomere','Zwei Schreibweisen desselben Moleküls','Elementmoleküle'], 'Beide haben C₂H₆O. Im Ethanol ist O an C und H gebunden, im Ether an zwei C.'],
-  ['Was bedeutet eine unbeschriftete Ecke in einer Skelettformel?', ['Ein C-Atom','Ein freies Elektronenpaar','Ein O-Atom'], 'An unbeschrifteten Enden und Ecken sitzt jeweils ein C-Atom. Die daran gebundenen H werden ergänzt.'],
-  ['Welche Geometrie hat NH₃?', ['Trigonal-pyramidal','Trigonal-planar','Linear'], 'Um N liegen drei Bindungsbereiche und ein freies Elektronenpaar. Die drei H bilden mit N eine Pyramide.'],
-  ['Wie viele Elektronenbereiche liegen im EPA-Modell um das C-Atom von CO₂?', ['2','4','3'], 'Jede Doppelbindung zählt als ein Bereich. Zwei Bereiche liegen sich gegenüber, CO₂ ist linear.'],
-  ['Welche Regel gilt für Wasserstoff in H–Cl?', ['Es erreicht mit zwei Elektronen die Heliumkonfiguration.','Es erreicht acht Elektronen.','Es erhält drei freie Paare.'], 'Für H ist die erste Schale mit zwei Elektronen voll. Das gemeinsame Paar zählt bei beiden Atomen.'],
-  ['Wie viele C-Atome hat eine unverzweigte Skelettformel aus drei verbundenen Strichen?', ['4','3','2'], 'Zwei Enden und zwei Knicke ergeben vier C-Atome.'],
-  ['Welche Geometrie hat CH₄?', ['Tetraedrisch','Gewinkelt','Trigonal-planar'], 'Vier Bindungsbereiche ohne freie Paare am zentralen C richten sich tetraedrisch aus.'],
-  ['Wie viele freie Paare hat jedes O-Atom in O=O?', ['2','1','3'], 'Jedes O hat zwei Bindungspaare und zwei freie Paare, also acht Elektronen in seiner Valenzschale.'],
-  ['Welche Gruppenformel hat das verzweigte Isomer von Butan?', ['CH₃–CH(CH₃)–CH₃','CH₃–CH₂–CH₂–CH₃','CH₃–CH₂–CH₃'], '2-Methylpropan hat ein zentrales CH mit drei CH₃-Gruppen und dieselbe Summenformel C₄H₁₀ wie Butan.'],
-  ['Welche Geometrie hat das C-Atom in H₂C=O?', ['Trigonal-planar','Tetraedrisch','Linear'], 'Zwei C–H-Bindungen und eine C=O-Doppelbindung ergeben drei Bereiche um C.'],
-  ['Warum gehen Edelgase im einfachen Modell selten Bindungen ein?', ['Ihre Valenzschale ist bereits voll.','Sie haben keine Elektronen.','Ihre Valenzschale ist halb besetzt.'], 'Helium hat zwei Valenzelektronen, die übrigen Edelgase acht. Die volle Schale ist besonders stabil.'],
-  ['Welche Aussage zu molekularen Reinstoffen stimmt?', ['Sie leiten elektrischen Strom meist schlecht.','Sie bilden immer Ionengitter.','Sie sind bei Raumtemperatur immer gasförmig.'], 'Ohne frei bewegliche Ladungsträger leiten molekulare Reinstoffe meist schlecht. Ihr Aggregatzustand hängt vom Stoff und der Temperatur ab.']
-];
-
-const BONDING_CHAPTER = 'Elektronenpaarbindung, Isomere und Skelettformeln';
-const BONDING_TABS = [['bonding','Theorie'],['bonding-practice','Zeichenübungen'],['bonding-quiz','Quiz'],['bonding-test','Probetest'],['notes','Notizen']];
-
-function bankBonding(){
-  return {
-    topics:[BONDING_CHAPTER],
-    bank:BONDING_QUESTIONS.map(([q,a,x], index) => ({topic:BONDING_CHAPTER, key:'bonding'+index, make:() => mcQ({q,a,x})}))
-  };
-}
-
-function bondingTheory(el){
-  el.innerHTML = `<div class="card"><h3>1. Elektronenpaarbindung</h3>
-    <p>Bei einer kovalenten Bindung teilen zwei Atome Elektronenpaare. Beide positiv geladenen Atomkerne ziehen die gemeinsamen Elektronen an. Ein, zwei oder drei gemeinsame Paare ergeben eine Einfach-, Doppel- oder Dreifachbindung.</p>
-    <p>Beim Bilden einer Bindung wird Energie frei. Um dieselbe Bindung zu trennen, muss Energie zugeführt werden. <b>Bindungsenergie</b> bezeichnet die Energie zum Trennen einer bestimmten Bindung.</p>
-    <p><b>Elementmoleküle</b> enthalten Atome nur eines Elements, etwa O₂ oder N₂. <b>Verbindungsmoleküle</b> enthalten mindestens zwei verschiedene Elemente, etwa H₂O oder CO₂. Molekulare Reinstoffe leiten meist schlecht. Ihre Schmelz- und Siedepunkte hängen unter anderem von den Kräften zwischen ihren Molekülen ab.</p></div>
-    <div class="card"><h3>2. Lewis-Formeln und Oktettregel</h3>
-    <ol><li>Zähle die Valenzelektronen aller Atome.</li><li>Verbinde die Atome mit Einfachbindungen. H ist immer aussen. Ein Bindungsstrich verbraucht zwei Elektronen.</li><li>Ergänze freie Paare, zuerst bei den Aussenatomen. H braucht insgesamt zwei Elektronen. Für C, N, O und die Halogene gilt bei den üblichen Beispielen die Oktettregel.</li><li>Fehlen dem Zentralatom Elektronen, können freie Paare benachbarter Atome zusätzliche Bindungen bilden. Prüfe mit je einem Kreis ums Atom die Paare, die du für dieses Atom mitzählen darfst. Jedes bindende Paar zählt bei beiden beteiligten Atomen.</li></ol>
-    <p>Edelgase haben bereits eine volle Valenzschale. Darum reagieren sie unter gewöhnlichen Bedingungen kaum.</p>
-    <p><b>Beispiel CO₂:</b> C bringt 4, jedes O 6 Valenzelektronen. In O=C=O liegen 8 der 16 Elektronen in Bindungen. Die übrigen bilden je zwei freie Paare an jedem O. C und beide O kommen auf je acht Elektronen.</p></div>
-    <div class="card"><h3>3. Summen-, Gruppen- und Skelettformeln</h3>
-    <p>Die <b>Summenformel</b> zählt die Atome, etwa C₄H₁₀. Die <b>Gruppenformel</b> zeigt die Atomgruppen und ihre Verknüpfung, etwa CH₃–CH₂–CH₂–CH₃. In der <b>Skelettformel</b> ist jedes unbeschriftete Ende und jeder Knick ein C-Atom. Ergänze dort gedanklich so viele H, dass C vier Bindungen hat. Andere Atome und deren H, etwa OH, werden eingezeichnet.</p>
-    <figure style="margin:var(--s3) 0"><svg viewBox="0 0 320 72" style="width:100%;max-width:320px" role="img" aria-label="Links Butan als Zickzack mit drei Bindungsstrichen. Rechts 2-Methylpropan mit drei Armen am mittleren C."><path d="M15 49 L48 27 L81 49 L114 27 M220 48 L252 30 L284 48 M252 30 L252 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="69" fill="currentColor" font-size="12">Butan</text><text x="209" y="69" fill="currentColor" font-size="12">2-Methylpropan</text></svg></figure>
-    <p><b>Konstitutionsisomere</b> haben dieselbe Summenformel und unterschiedlich verknüpfte Atome. C₄H₁₀ ergibt Butan und 2-Methylpropan, C₂H₆O ergibt Ethanol und Dimethylether. Drehen oder Spiegeln derselben Verknüpfung erzeugt kein neues Konstitutionsisomer.</p></div>
-    <div class="card"><h3>4. Molekülgeometrie mit dem EPA-Modell</h3>
-    <p>Elektronenbereiche am Zentralatom stossen sich ab und richten sich möglichst weit voneinander entfernt aus. Jede Einfach-, Doppel- oder Dreifachbindung zählt als ein Bereich. Jedes freie Paar zählt ebenfalls als ein Bereich. Die Molekülform beschreibt die Lage der Atome.</p>
-    <ul><li><b>Linear</b> – CO₂: zwei Bindungsbereiche.</li><li><b>Trigonal-planar</b> – H₂C=O: drei Bindungsbereiche am C.</li><li><b>Tetraedrisch</b> – CH₄: vier Bindungsbereiche.</li><li><b>Trigonal-pyramidal</b> – NH₃: drei Bindungsbereiche und ein freies Paar.</li><li><b>Gewinkelt</b> – H₂O: zwei Bindungsbereiche und zwei freie Paare.</li></ul></div>
-    <div class="card"><h3>5. Wichtige Moleküle</h3>
-    <p><b>Zweiatomige Elementmoleküle:</b> H₂, N₂, O₂, F₂, Cl₂, Br₂ und I₂. N₂ hat eine Dreifachbindung, O₂ eine Doppelbindung. Bei den übrigen steht eine Einfachbindung. Weitere Beispiele für Elementmoleküle sind P₄ und S₈.</p>
-    <p>Die folgende Liste zeigt die Verknüpfung. Für die vollständige Lewis-Formel zeichnest du auch die freien Paare ein. In diesen Beispielen hat H keine freien Paare, C ebenfalls keine, N und P je eines, O und S je zwei und ein einfach gebundenes Halogen je drei.</p>
-    <ul><li><b>Hydrogenhalogenide und Schwefelwasserstoff:</b> H–Cl, H–F, H–S–H.</li><li><b>Wasser und Wasserstoffperoxid:</b> H–O–H, H–O–O–H.</li><li><b>Ammoniak und Hydrazin:</b> NH₃ (drei N–H), H₂N–NH₂.</li><li><b>Kohlenstoffdioxid, Cyanwasserstoff:</b> O=C=O, H–C≡N.</li><li><b>Ethan, Butan, 2-Methylpropan:</b> CH₃–CH₃, CH₃–CH₂–CH₂–CH₃, CH₃–CH(CH₃)–CH₃.</li><li><b>Ethanol und Dimethylether:</b> CH₃–CH₂–OH, CH₃–O–CH₃.</li><li><b>Trifluormethan und Chloroform:</b> CHF₃ und CHCl₃, mit C in der Mitte.</li><li><b>Phosphortrichlorid:</b> PCl₃, mit drei P–Cl-Bindungen.</li><li><b>Ameisensäure:</b> H–C(=O)–O–H.</li><li><b>Glucose (offenkettig):</b> O=CH–(CHOH)₄–CH₂OH. Die Gruppenformel allein zeigt die Stereochemie nicht.</li></ul></div>`;
-}
-
-function bondingPractice(el){
-  el.innerHTML = `<div class="card"><h3>Zeichnen und vergleichen</h3>
-    <p>Zeichne zuerst auf Papier. Öffne danach die Lösung und vergleiche Bindungen und freie Paare.</p>
-    <details><summary>1. O₂ und N₂ als Lewis-Formeln</summary><p>O=O mit je zwei freien Paaren. N≡N mit je einem freien Paar. Jedes Atom kommt auf acht Elektronen, wenn du seine bindenden Paare mitzählst.</p></details>
-    <details><summary>2. HCN und H₂O₂ als Lewis-Formeln</summary><p>H–C≡N mit einem freien Paar an N. H–O–O–H mit je zwei freien Paaren an O.</p></details>
-    <details><summary>3. Zwei Isomere von C₂H₆O</summary><p>CH₃–CH₂–OH (Ethanol) und CH₃–O–CH₃ (Dimethylether). Wenn du die Lewis-Formel zeichnest, gib jedem O zwei freie Paare und zeichne alle C–H-Bindungen ein.</p></details>
-    <details><summary>4. Skelettformeln für beide Isomere von C₄H₁₀</summary><p>Butan: drei Striche als fortlaufendes Zickzack. 2-Methylpropan: drei Striche gehen vom mittleren C weg. Zähle jeweils vier C und ergänze anhand der Bindungen zehn H.</p></details>
-    <details><summary>5. Gruppenformel CH₃–CH(OH)–CH₃ umschreiben</summary><p>Summenformel C₃H₈O. Als Skelett: zwei Striche mit einem Knick, vom mittleren C führt ein weiterer Strich zu einem ausgeschriebenen OH.</p></details>
-    <details><summary>6. Die Form von H₂O und NH₃ mit EPA erklären</summary><p>Beide Zentralatome haben vier Elektronenbereiche. H₂O hat zwei freie Paare und ist gewinkelt. NH₃ hat ein freies Paar und ist trigonal-pyramidal.</p></details>
-    </div>`;
-}
-
-function bondingCheck(el, exam){
-  const questions = exam ? shuffle(BONDING_QUESTIONS.slice()) : shuffle(BONDING_QUESTIONS.slice()).slice(0,10);
-  el.innerHTML = `<div class="card"><h3>${exam?'Probetest':'Quiz'}</h3>
-    <p>${exam?'Beantworte alle Fragen ohne Lösungen. Die Auswertung kommt am Schluss.':'Du erhältst nach jeder Antwort eine Erklärung.'}</p>
-    <form><div class="fb" role="status"></div>${questions.map(([question, options], index) => `<fieldset class="card" style="min-width:0"><legend>${index+1}. ${esc(question)}</legend>
-      ${shuffle(options.map((label,i) => ({label, correct:i===0}))).map(answer => `<label class="goal"><input type="radio" name="bond${index}" value="${Number(answer.correct)}" required><span>${esc(answer.label)}</span></label>`).join('')}
-      <p class="fb" aria-live="polite"></p></fieldset>`).join('')}
-      ${exam?'<button type="submit" class="btn">Probetest auswerten</button>':''}
-      <button type="button" class="btn ghost" data-retry>Neue Runde</button></form></div>`;
-  const form = $('form', el);
-  const fields = [...form.querySelectorAll('fieldset')];
-  const feedback = (field, index) => {
-    const correct = $('input:checked', field).value==='1';
-    const result = $('.fb', field);
-    result.className = `fb ${correct?'ok':'bad'}`;
-    result.textContent = `${correct?'Richtig.':'Richtig wäre: '+questions[index][1][0]+' '} ${questions[index][2]}`;
-    field.disabled = true;
-    return Number(correct);
-  };
-  const showScore = points => { $('[role="status"]', form).textContent = `${points} von ${questions.length} richtig.`; };
-  let points = 0;
-  let answered = 0;
-  if(!exam) fields.forEach((field,index) => field.onchange = () => {
-    points += feedback(field,index);
-    if(++answered===questions.length) showScore(points);
-  });
-  form.onsubmit = event => {
-    event.preventDefault();
-    if(!exam) return;
-    showScore(fields.reduce((total, field, index) => total+feedback(field,index),0));
-    $('button[type="submit"]',form).disabled = true;
-    $('[role="status"]',form).scrollIntoView({block:'center'});
-  };
-  $('[data-retry]', form).onclick = () => bondingCheck(el, exam);
-}
-
 function viewBNOverview(v){
   const g = store.get('bn.goals',{}), date = store.get('bn.date',BN_EXAM), n = BN.goals.filter((_,i) => g[i]).length, d = examDays({id:'bn'});
   const big = d===null ? '' : d>0 ? `<div class="big">${d}</div><div><h3 style="margin:0">Tag${d===1?'':'e'} bis zur Chemie-Prüfung</h3><p class="muted" style="margin:var(--s1) 0 0">${pDate(date).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>` : d===0 ? '<div class="big">0</div><h3>Heute ist die Chemie-Prüfung. Viel Erfolg!</h3>' : '<div class="big">–</div><h3>Die Prüfung ist vorbei</h3>';
   v.innerHTML = `<div class="card countdown">${big || '<div><h3 style="margin:0">Wann ist die Chemie-Prüfung?</h3><p class="muted" style="margin:var(--s1) 0 0">Trag das Datum ein, dann siehst du hier einen Countdown.</p></div>'}
       <div class="row" style="margin-left:auto"><label class="muted" for="bndate">Prüfungsdatum</label><input type="date" id="bndate" value="${date}"></div>
       ${date===BN_EXAM ? '<p class="muted" style="flex-basis:100%;margin:0">Mitbringen: nicht grafikfähiger Taschenrechner. Einen Stoffumfang hat die Lehrperson im Team nicht angegeben.</p>' : ''}</div>
-    <div class="card quizhero"><div><h3>Elektronenpaarbindung und Moleküle</h3><p class="muted">Lewis-Formeln, Isomere, Skelettformeln und EPA-Modell.</p></div><button class="btn" data-go="bonding">Lerneinheit öffnen</button></div>
     <div class="card"><h3>Interaktives Labor</h3><p class="muted">Bau Atome, schiess auf Goldfolie, lass Kerne zerfallen und starte eine Kettenreaktion.</p>
       <div class="exgrid">${LAB_SECS.map(s => `<button class="extile" data-lab="${s[0]}"><span class="t">${esc(s[1])}</span><span class="st">${esc(s[2])}</span></button>`).join('')}</div></div>
     <div class="card"><h3>Lernziele: Was kann ich schon?</h3><p class="muted">${n} von ${BN.goals.length} abgehakt. Hake nur ab, was du wirklich erklären kannst.</p>
@@ -4540,7 +4730,6 @@ const $ = (s,el=document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function subjStatus(s){
-  if(s.id==='bn') return {info:'Elektronenpaarbindung und Moleküle'};
   const m = mastery(s.id), pct = m.pct, d = BANKS[s.id] ? examDays(s) : null;
   const info = d!==null && d>0 ? `Test in ${d} Tag${d===1?'':'en'}` : d===0 ? 'Heute Test' : s.id==='m3' ? m3Done() + ' / 16 KN bestanden' : !BANKS[s.id] ? 'Noch leer' : pct ? `${pct} % verstanden` : 'Noch offen';
   return {pct, d, info, m};
@@ -4549,9 +4738,9 @@ function renderSide(){
   $('#subjects').innerHTML = SUBJECTS.map(s => { const st = subjStatus(s);
     return `<button class="subj ${s.id===cur?'active':''}" data-s="${s.id}" title="${esc(s.name)}" style="--a:${s.g1};--b:${s.g2}">
       <span class="stile">${iconSvg(s.id)}</span>
-      <span class="txt"><span class="nm">${esc(s.label)}</span><span class="pr">${st.info}</span>${s.id!=='bn' && BANKS[s.id] ? `<span class="smini"><i style="width:${st.pct}%"></i></span>` : ''}</span></button>`;
+      <span class="txt"><span class="nm">${esc(s.label)}</span><span class="pr">${st.info}</span>${BANKS[s.id] ? `<span class="smini"><i style="width:${st.pct}%"></i></span>` : ''}</span></button>`;
   }).join('') + gNavHtml() + frNavHtml();
-  document.querySelectorAll('.subj').forEach(b => b.onclick = () => { cur=b.dataset.s; store.set('subject',cur); tab=cur==='bn' ? 'bonding' : 'overview'; store.set('tab',tab); exOpen=null; render(); });
+  document.querySelectorAll('.subj').forEach(b => b.onclick = () => { cur=b.dataset.s; store.set('subject',cur); tab='overview'; exOpen=null; render(); });
 }
 
 let renderKey = '';
@@ -4560,26 +4749,24 @@ function render(){
   if(cur==='friends'){ renderSide(); const rs = document.documentElement.style; rs.setProperty('--c', FR_TILE.g2); rs.setProperty('--g1', FR_TILE.g1); rs.setProperty('--g2', FR_TILE.g2); renderKey = 'friends'; return viewFriends(); }
   if(cur==='grades'){ renderSide(); const rs = document.documentElement.style; rs.setProperty('--c', G_TILE.g2); rs.setProperty('--g1', G_TILE.g1); rs.setProperty('--g2', G_TILE.g2); renderKey = 'grades'; return viewGrades(); }
   if(!SUBJECTS.some(x => x.id===cur)) cur = 'bw';
-  if(cur==='bn' && !BONDING_TABS.some(([id]) => id===tab)) tab = 'bonding';
-  if(cur!=='bn' && (tab==='lab' || tab.startsWith('bonding'))) tab = 'overview';
+  if((tab==='lab' || tab==='mol') && cur!=='bn') tab = 'overview';
   if((tab==='kn' || tab==='gs') && cur!=='m3') tab = 'overview';
   if(tab==='exam' && cur!=='m2') tab = 'overview';
   renderSide();
   const s = SUBJECTS.find(x => x.id===cur);
   const rs = document.documentElement.style; rs.setProperty('--c', s.color); rs.setProperty('--g1', s.g1); rs.setProperty('--g2', s.g2);
-  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BONDING_CHAPTER : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
+  const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN2.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
   const kick = s.kick || ['BIN26a','BMZ'].concat(s.teacher ? [s.teacher] : []).join(' · '), R = 34, C = 2*Math.PI*R;
-  const tabs = s.id==='bn' ? BONDING_TABS : s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
+  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['mol','Molekül-Trainer'],['lab','Labor Atombau']] : []),...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
   $('#main').innerHTML = `
     <header class="hero"><span class="hwm">${iconSvg(s.id)}</span><span class="hicon">${iconSvg(s.id)}</span>
       <div class="htxt"><p class="hkick">${esc(kick)}</p><h2>${esc(s.label)}</h2><p class="hsub">${esc(chapter)}</p></div>
-      ${s.id!=='bn' && BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
+      ${BANKS[s.id] ? `<div class="hmeta">${st.d!==null && st.d>0 ? `<span class="hchip">Test in ${st.d} Tag${st.d===1?'':'en'}</span>` : ''}<div class="hring" role="img" aria-label="${st.pct} Prozent verstanden" title="${esc(masteryText(st.m))}"><svg viewBox="0 0 80 80"><circle class="rt" cx="40" cy="40" r="${R}"/>${st.pct ? `<circle class="rv" cx="40" cy="40" r="${R}" stroke-dasharray="${(C*st.pct/100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b>${st.pct}%</b></div><span class="hlab">verstanden</span></div>` : ''}</header>
     <div class="tabs">${tabs.map(t => `<button class="tab ${t[0]===tab?'active':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div id="view"></div>`;
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab=b.dataset.t; store.set('tab',tab); exOpen=null; render(); });
   const v = $('#view'), rk = cur+'|'+tab+'|'+exOpen; if(rk!==renderKey){ v.classList.add('enter'); renderKey = rk; }
-  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes,
-    bonding:bondingTheory, 'bonding-practice':bondingPractice, 'bonding-quiz':el => bondingCheck(el, false), 'bonding-test':el => bondingCheck(el, true)})[tab](v, s);
+  ({overview:viewOverview, theory:viewTheory, ex:viewExercises, lab:viewLab, mol:viewMolTrainer, kn:viewM3Kn, gs:viewM319Ex, exam:viewM2Exam, test:viewPTest, cards:viewCards, notes:viewNotes})[tab](v, s);
   // Breite Tabellen scrollen in ihrem Kasten statt die ganze Seite zu verbreitern
   if(tab==='theory' || tab==='kn') v.querySelectorAll('table').forEach(t => { if(!t.closest('.tablewrap')){ const w = document.createElement('div'); w.className = 'tablewrap'; t.replaceWith(w); w.appendChild(t); } });
 }
@@ -7756,7 +7943,7 @@ function viewGrades(){
 /* ---------- Ansichten ---------- */
 function viewOverview(v, s){
   if(s.id==='bz') return viewFRAOverview(v);
-  if(s.id==='bn') return viewBNOverview(v);
+  if(s.id==='bn') return viewBN2Overview(v);
   if(s.id==='m3') return viewM3Overview(v);
   if(s.id==='bg') return viewBGOverview(v);
   if(s.id==='bw') return viewK2Overview(v);
@@ -7784,7 +7971,7 @@ function viewOverview(v, s){
 }
 
 function viewTheory(v, s){
-  if(s.id==='bn'){ v.innerHTML = chTheory().map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join(''); v.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => goLab(b.dataset.lab)); return; }
+  if(s.id==='bn'){ v.innerHTML = BN2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join('') + `<div class="sectiontitle">${esc(BN.chapter)}</div>` + chTheory().map(t => `<div class="card"><h3>${esc(t.t)}</h3>${t.h}</div>`).join(''); v.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => goLab(b.dataset.lab)); return; }
   if(s.id==='m3') return viewM3Theory(v);
   if(s.id==='bg'){ v.innerHTML = BG.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3><p class="muted" style="font-size:var(--t-xs)">Lernziel: ${esc(g.z)}</p>${g.h}</div>`).join(''); return; }
   if(s.id==='m2'){ v.innerHTML = M2.goals.map((g,i) => `<div class="card"><h3>${i+1}. ${esc(g.t)}</h3>${g.h}</div>`).join(''); return; }
@@ -7803,7 +7990,7 @@ function viewNotes(v, s){
 /* ---------- Karteikarten ---------- */
 function viewCards(v, s){
   const own = store.get('cards.'+s.id,[]);
-  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : s.id==='m2' ? M2.cards : [];
+  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN2.cards.concat(BN.cards) : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : s.id==='m2' ? M2.cards : [];
   const all = base.concat(own);
   const known = store.get('known.'+s.id,{});
   let queue = all.map((c,i) => i).filter(i => !known[all[i][0]]);
@@ -7861,8 +8048,8 @@ function viewExercises(v, s){
     : `<div class="card quizhero"><div><h3>Prüfungssimulation</h3>
       <p class="muted" style="margin:0">Wie in der echten Prüfung: Leseverstehen, Hörverstehen, Grammaire, Voci und Übersetzung in einem Test, mit Note und Prognose.</p></div>
       <div class="row"><button class="btn" id="fzSimStart">Simulation starten</button></div></div>`}
-    ${cur==='bw' ? k2ExCard() : ''}
-    <div class="sectiontitle">${cur==='bw' ? 'Kapitel 1: ' : ''}Übungen aus den Unterlagen · ${done} / ${EXERCISES.length} erledigt</div>
+    ${cur==='bw' ? k2ExCard() : cur==='bn' ? bn2ExCard() : ''}
+    <div class="sectiontitle">${cur==='bw' ? 'Kapitel 1: ' : cur==='bn' ? 'Chemie II: ' : ''}Übungen aus den Unterlagen · ${done} / ${EXERCISES.length} erledigt</div>
     <div class="exgrid">${EXERCISES.map((e,n) => { const r=sc[e.id];
       const st = !r ? 'noch offen' : r.done ? 'erledigt' : r.total ? `${r.got} / ${r.total} richtig` : 'angefangen';
       const pct = !r ? 0 : r.total ? Math.round(r.got/r.total*100) : 100;
@@ -8908,10 +9095,7 @@ if(/^https?:$/.test(location.protocol)){
 registerFRA();
 registerBN();
 registerM3();
-if(location.hash==='#molekuele') {
-  cur = 'bn';
-  tab = 'bonding';
-}
+if(location.hash==='#molekuele'){ cur = 'bn'; tab = 'mol'; }
 render();
 </script>
 </body>
