@@ -3064,25 +3064,27 @@ function viewM2Ex(v){
 }
 // Prüfungsmodus: 30 Fragen, 45 Minuten, alles auf einer Seite
 let M2X = null;
-const M2X_N = 30, M2X_MIN = 45;
-function m2xNote(p){ return Math.round((1 + 5*p/M2X_N)*10)/10; }
+const XC = () => cur==='bn' ? {Q:BN2_Q, G:BN2.goals, key:'bn2.examBest', n:25, min:35} : {Q:M2_Q, G:M2.goals, key:'m2.examBest', n:30, min:45};
+
+function m2xNote(p){ return Math.round((1 + 5*p/XC().n)*10)/10; }
 function viewM2Exam(v){
   clearInterval(viewM2Exam.t);
+  if(M2X && M2X.sid!==cur) M2X = null;
   if(!M2X){
-    const best = store.get('m2.examBest', null);
-    v.innerHTML = `<div class="card"><h3>Prüfungsmodus</h3><p>${M2X_N} zufällige Fragen aus ${M2_Q.length}, Zeit: ${M2X_MIN} Minuten, keine Hilfsmittel, wie an der echten Prüfung. Die Erklärungen siehst du erst am Schluss.</p>
-      <p class="muted">Läuft die Zeit ab, wird automatisch abgegeben.${best!==null ? ` Bestes Resultat bisher: ${best} / ${M2X_N}.` : ''}</p>
+    const best = store.get(XC().key, null);
+    v.innerHTML = `<div class="card"><h3>Prüfungsmodus</h3><p>${XC().n} zufällige Fragen aus ${XC().Q.length}, Zeit: ${XC().min} Minuten, keine Hilfsmittel, wie an der echten Prüfung. Die Erklärungen siehst du erst am Schluss.</p>
+      <p class="muted">Läuft die Zeit ab, wird automatisch abgegeben.${best!==null ? ` Bestes Resultat bisher: ${best} / ${XC().n}.` : ''}</p>
       <div class="row"><button class="btn" id="m2xGo">Prüfung starten</button></div></div>`;
     $('#m2xGo').onclick = () => {
-      M2X = {qs:shuffle(M2_Q.map((r,i) => i)).slice(0, M2X_N).map(i => ({i, opts:shuffle([0,1,2,3])})), pick:{}, end:Date.now() + M2X_MIN*60000, done:false};
+      M2X = {qs:shuffle(XC().Q.map((r,i) => i)).slice(0, XC().n).map(i => ({i, opts:shuffle([0,1,2,3])})), pick:{}, end:Date.now() + XC().min*60000, done:false, sid:cur};
       viewM2Exam(v); window.scrollTo(0,0);
     };
     return;
   }
   if(M2X.done) return m2xResult(v);
   v.innerHTML = `<div class="card m2xbar"><b id="m2xTime"></b><span class="muted" id="m2xCnt"></span><button class="btn" id="m2xEnd">Abgeben</button></div>`
-    + M2X.qs.map((q,n) => { const r = M2_Q[q.i];
-      return `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">Frage ${n+1} von ${M2X_N}</p><h3 style="margin-top:0">${esc(r[1])}</h3>`
+    + M2X.qs.map((q,n) => { const r = XC().Q[q.i];
+      return `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">Frage ${n+1} von ${XC().n}</p><h3 style="margin-top:0">${esc(r[1])}</h3>`
         + q.opts.map(o => `<label class="goal"><input type="radio" name="m2x${n}" data-n="${n}" value="${o}" ${M2X.pick[n]===o?'checked':''}><span>${esc(r[2][o])}</span></label>`).join('') + '</div>'; }).join('')
     + `<div class="row"><button class="btn" id="m2xEnd2">Abgeben</button></div>`;
   const tick = () => {
@@ -3090,24 +3092,24 @@ function viewM2Exam(v){
     if(ms <= 0){ M2X.done = true; return viewM2Exam(v); }
     const s = Math.ceil(ms/1000);
     $('#m2xTime').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
-    $('#m2xCnt').textContent = Object.keys(M2X.pick).length + ' / ' + M2X_N + ' beantwortet';
+    $('#m2xCnt').textContent = Object.keys(M2X.pick).length + ' / ' + XC().n + ' beantwortet';
   };
   v.querySelectorAll('[data-n]').forEach(r => r.onchange = () => { M2X.pick[r.dataset.n] = +r.value; tick(); });
-  const end = () => { const open = M2X_N - Object.keys(M2X.pick).length; if(open && !confirm(open + ' Fragen sind noch offen. Trotzdem abgeben?')) return; M2X.done = true; viewM2Exam(v); window.scrollTo(0,0); };
+  const end = () => { const open = XC().n - Object.keys(M2X.pick).length; if(open && !confirm(open + ' Fragen sind noch offen. Trotzdem abgeben?')) return; M2X.done = true; viewM2Exam(v); window.scrollTo(0,0); };
   $('#m2xEnd').onclick = end; $('#m2xEnd2').onclick = end;
   tick(); viewM2Exam.t = setInterval(() => { if(!document.getElementById('m2xTime')) return clearInterval(viewM2Exam.t); tick(); }, 1000);
 }
 function m2xResult(v){
-  const wrong = M2X.qs.map((q,n) => ({q, n, r:M2_Q[q.i]})).filter(x => M2X.pick[x.n] !== 0);
-  const pts = M2X_N - wrong.length;
-  if(!M2X.saved){ M2X.saved = true; const b = store.get('m2.examBest', null); if(b===null || pts > b) store.set('m2.examBest', pts); }
+  const wrong = M2X.qs.map((q,n) => ({q, n, r:XC().Q[q.i]})).filter(x => M2X.pick[x.n] !== 0);
+  const pts = XC().n - wrong.length;
+  if(!M2X.saved){ M2X.saved = true; const b = store.get(XC().key, null); if(b===null || pts > b) store.set(XC().key, pts); }
   const byT = {}; wrong.forEach(x => { byT[x.r[0]] = (byT[x.r[0]] || 0) + 1; });
-  const tot = {}; M2X.qs.forEach(q => { const t = M2_Q[q.i][0]; tot[t] = (tot[t] || 0) + 1; });
+  const tot = {}; M2X.qs.forEach(q => { const t = XC().Q[q.i][0]; tot[t] = (tot[t] || 0) + 1; });
   const ts = Object.keys(byT).sort((a,b) => byT[b]-byT[a]);
-  v.innerHTML = `<div class="card countdown"><div class="big">${pts}</div><div><h3 style="margin:0">von ${M2X_N} Punkten · Note ${m2xNote(pts).toFixed(1)}</h3><p class="muted" style="margin:var(--s1) 0 0">Note nach der Formel 1 + 5 × Punkte / ${M2X_N}. Deine Lehrperson kann eine andere Skala verwenden.</p></div></div>
-    <div class="card"><h3>Themen mit Fehlern</h3>${ts.length ? '<ul>' + ts.map(t => `<li><b>${esc(M2.goals[t].t)}</b>: ${byT[t]} von ${tot[t]} falsch</li>`).join('') + '</ul><p class="muted">Lies diese Themen in der Theorie nochmals durch.</p>' : '<p>Keine Fehler. Stark!</p>'}
+  v.innerHTML = `<div class="card countdown"><div class="big">${pts}</div><div><h3 style="margin:0">von ${XC().n} Punkten · Note ${m2xNote(pts).toFixed(1)}</h3><p class="muted" style="margin:var(--s1) 0 0">Note nach der Formel 1 + 5 × Punkte / ${XC().n}. Deine Lehrperson kann eine andere Skala verwenden.</p></div></div>
+    <div class="card"><h3>Themen mit Fehlern</h3>${ts.length ? '<ul>' + ts.map(t => `<li><b>${esc(XC().G[t].t)}</b>: ${byT[t]} von ${tot[t]} falsch</li>`).join('') + '</ul><p class="muted">Lies diese Themen in der Theorie nochmals durch.</p>' : '<p>Keine Fehler. Stark!</p>'}
       <div class="row"><button class="btn" id="m2xNew">Neue Prüfung</button><button class="btn ghost" id="m2xTh">Zur Theorie</button></div></div>`
-    + (wrong.length ? '<div class="sectiontitle">Deine Fehler</div>' + wrong.map(x => `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">${esc(M2.goals[x.r[0]].t)}</p><h3 style="margin-top:0">${esc(x.r[1])}</h3>
+    + (wrong.length ? '<div class="sectiontitle">Deine Fehler</div>' + wrong.map(x => `<div class="card"><p class="muted" style="margin:0 0 var(--s1);font-size:var(--t-xs)">${esc(XC().G[x.r[0]].t)}</p><h3 style="margin-top:0">${esc(x.r[1])}</h3>
         <p>${M2X.pick[x.n]===undefined ? 'Nicht beantwortet.' : 'Deine Antwort: ' + esc(x.r[2][M2X.pick[x.n]])}</p><p><b>Richtig: ${esc(x.r[2][0])}</b>${x.r[3] ? ' ' + esc(x.r[3]) : ''}</p></div>`).join('') : '');
   $('#m2xNew').onclick = () => { M2X = null; viewM2Exam(v); window.scrollTo(0,0); };
   $('#m2xTh').onclick = () => { tab = 'theory'; store.set('tab',tab); render(); window.scrollTo(0,0); };
@@ -3402,9 +3404,9 @@ function viewBN2Overview(v){
       <li><b>Theorie</b> (20 Min.): 6 Lernziele mit Rezepten und Tabellen.</li>
       <li><b>Molekül-Trainer</b> (30 Min.): ${MOL.length} Moleküle selbst rechnen (Valenzelektronen, Paare, Form) und ${SKEL.length} Skelettformeln lesen. Bisher ${done} von ${MOL.length + SKEL.length} geschafft.</li>
       <li><b>Übungen</b> (20 Min.): Quiz mit ${BN2_QUIZ.length} Fragen und Zeichenaufgaben auf Papier.</li>
-      <li><b>Probetest</b> und <b>Karteikarten</b> zum Schluss.</li></ol>
-      <div class="row"><button class="btn" data-go="mol">Molekül-Trainer</button><button class="btn ghost" data-go="theory">Theorie</button><button class="btn ghost" data-go="ex">Übungen</button><button class="btn ghost" data-go="test">Probetest</button></div>
-      <p class="muted" style="font-size:var(--t-xs)">Chemie II (Atombau, PSE, Radioaktivität) findest du weiterhin unter Theorie, Übungen und im Labor.</p></div>
+      <li><b>Prüfungsmodus</b> zum Schluss: 25 Fragen in 35 Minuten mit Note, nur Chemie III.</li></ol>
+      <div class="row"><button class="btn" data-go="mol">Molekül-Trainer</button><button class="btn ghost" data-go="theory">Theorie</button><button class="btn ghost" data-go="ex">Übungen</button><button class="btn ghost" data-go="test">Probetest</button><button class="btn ghost" data-go="exam">Prüfungsmodus</button></div>
+      <p class="muted" style="font-size:var(--t-xs)">Die Chemie-II-Prüfung ist vorbei. Quiz, Probetest, Karten und Prüfungsmodus fragen nur noch Chemie III ab. Den alten Stoff findest du zum Nachlesen weiterhin unter Theorie, Übungen und im Labor.</p></div>
     <div class="card"><h3>Lernziele: Was kann ich schon?</h3><p class="muted">${n} von ${BN2.goals.length} abgehakt. Hake nur ab, was du in eigenen Worten erklären kannst.</p>
       <div class="progress" style="margin-bottom:var(--s2)"><i style="width:${Math.round(n/BN2.goals.length*100)}%"></i></div>
       ${BN2.goals.map((x,i) => `<label class="goal"><input type="checkbox" data-g="${i}" ${g[i]?'checked':''}><span><b>${i+1}.</b> ${esc(x.z)}</span></label>`).join('')}</div>`;
@@ -3426,7 +3428,7 @@ function bn2ExCard(){
     <div class="card"><h3>Chemie III: Prüfungsfragen in eigenen Worten</h3>
     ${BN2.goals.map((x,i) => `<details class="bgq"><summary><b>${i+1}.</b> ${esc(x.q)}</summary><p>${esc(x.m)}</p></details>`).join('')}</div>`;
 }
-const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:() => { const a = bankBN2(), b = bankBN(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bg:bankBG};
+const BANKS = {m2:bankM2, bw:() => { const a = bankK2(), b = bankBW(); return {topics:a.topics.concat(b.topics), bank:a.bank.concat(b.bank)}; }, bz:bankFRA, bn:bankBN2, bg:bankBG};
 
 // Themen werden reihum gemischt, damit jedes gewählte Thema vorkommt
 function buildPTest(sid, n, topics){
@@ -4845,13 +4847,13 @@ function render(){
   if(!SUBJECTS.some(x => x.id===cur)) cur = 'bw';
   if((tab==='lab' || tab==='mol') && cur!=='bn') tab = 'overview';
   if((tab==='kn' || tab==='gs') && cur!=='m3') tab = 'overview';
-  if(tab==='exam' && cur!=='m2') tab = 'overview';
+  if(tab==='exam' && cur!=='m2' && cur!=='bn') tab = 'overview';
   renderSide();
   const s = SUBJECTS.find(x => x.id===cur);
   const rs = document.documentElement.style; rs.setProperty('--c', s.color); rs.setProperty('--g1', s.g1); rs.setProperty('--g2', s.g2);
   const st = subjStatus(s), chapter = s.id==='bw' ? K2.chapter : s.id==='bn' ? BN2.chapter : s.id==='bz' ? FRA.chapter : s.id==='m3' ? 'Leitfaden: 16 Kompetenznachweise in 4 Niveaus' : s.id==='bg' ? BG.chapter : s.id==='m2' ? M2.chapter : 'Noch keine Unterlagen eingebaut';
   const kick = s.kick || ['BIN26a','BMZ'].concat(s.teacher ? [s.teacher] : []).join(' · '), R = 34, C = 2*Math.PI*R;
-  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['mol','Molekül-Trainer'],['lab','Labor Atombau']] : []),...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
+  const tabs = s.id==='m3' ? [['overview','Leitfaden'],['kn','Kompetenzen'],['gs','KI-Gespräch'],['theory','Theorie'],['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']] : [['overview','Übersicht'],['theory','Theorie'],...(s.id==='bn' ? [['mol','Molekül-Trainer'],['exam','Prüfungsmodus'],['lab','Labor Atombau']] : []),...(s.id==='m2' ? [['exam','Prüfungsmodus']] : []),['ex','Übungen'],['test','Probetest'],['cards','Karteikarten'],['notes','Notizen']];
   $('#main').innerHTML = `
     <header class="hero"><span class="hwm">${iconSvg(s.id)}</span><span class="hicon">${iconSvg(s.id)}</span>
       <div class="htxt"><p class="hkick">${esc(kick)}</p><h2>${esc(s.label)}</h2><p class="hsub">${esc(chapter)}</p></div>
@@ -8085,7 +8087,7 @@ function viewNotes(v, s){
 /* ---------- Karteikarten ---------- */
 function viewCards(v, s){
   const own = store.get('cards.'+s.id,[]);
-  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN2.cards.concat(BN.cards) : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : s.id==='m2' ? M2.cards : [];
+  const base = s.id==='bw' ? K2.cards.concat(BW.cards) : s.id==='bz' ? FRA.cards : s.id==='bn' ? BN2.cards : s.id==='m3' ? M3_CARDS : s.id==='bg' ? BG.cards : s.id==='m2' ? M2.cards : [];
   const all = base.concat(own);
   const known = store.get('known.'+s.id,{});
   let queue = all.map((c,i) => i).filter(i => !known[all[i][0]]);
@@ -8667,7 +8669,7 @@ async function cloudLogout(wipe){
 function cloudApplied(keys){
   if(!keys.length) return;
   const ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main');
-  const busy = typing || exOpen!==null || (PT[cur] && PT[cur].phase==='run') || (cur==='bn' && tab==='lab' && MD.r) || (cur==='friends' && DU.play && !DU.play.done) || (cur==='m3' && tab==='gs' && M319GS && !M319GS.done) || (cur==='m2' && tab==='exam' && M2X && !M2X.done);
+  const busy = typing || exOpen!==null || (PT[cur] && PT[cur].phase==='run') || (cur==='bn' && tab==='lab' && MD.r) || (cur==='friends' && DU.play && !DU.play.done) || (cur==='m3' && tab==='gs' && M319GS && !M319GS.done) || (tab==='exam' && M2X && !M2X.done);
   if(!busy){ render(); return; }
   renderSide();
   let t = $('#cltoast'); if(!t){ t = document.createElement('div'); t.id = 'cltoast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
